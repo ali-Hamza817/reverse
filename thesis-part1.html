@@ -18,7 +18,7 @@ html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink) }
 body { font-family: var(--serif); font-size: 16.5px; line-height: 1.6 }
 button { font: inherit; color: inherit; cursor: pointer }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
-.app { display: grid; grid-template-columns: 290px minmax(0, 1fr); height: 100% }
+.app { display: grid; grid-template-columns: 290px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100% }
 /* left: contents */
 .toc { border-right: 2px solid var(--ink); overflow-y: auto; scrollbar-width: none; padding: max(20px, env(safe-area-inset-top, 0px)) 16px 16px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 8px }
 .toc::-webkit-scrollbar { display: none }
@@ -32,13 +32,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .toc button:hover { background: var(--soft) }
 .toc button[aria-current="true"] { border-left-color: var(--accent); background: var(--paper); font-weight: 600 }
 /* right: the stage */
-.stage { display: flex; flex-direction: column; min-width: 0; height: 100%; padding: max(18px, env(safe-area-inset-top, 0px)) max(22px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) 22px }
+.stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; padding: max(18px, env(safe-area-inset-top, 0px)) max(22px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) 22px }
 .mobilebar { display: none }
 .card { flex: 1; min-height: 0; background: var(--paper); border: 1px solid var(--rule); box-shadow: 0 1px 0 var(--rule); border-radius: 4px; display: flex; flex-direction: column }
 .card > header { padding: 18px 26px 12px; border-bottom: 1px solid var(--rule) }
 .card > header .sec { font-family: var(--ui); font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600 }
 .card > header h2 { font-family: var(--display); font-weight: 600; font-size: 30px; line-height: 1.15; margin: 2px 0 0; text-wrap: balance }
-.body { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 30px 26px; text-align: justify; hyphens: auto }
+.body { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 30px 26px; text-align: justify; hyphens: manual; overflow-wrap: normal }
 .controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px }
 .controls button { background: var(--paper); border: 1px solid var(--ink); border-radius: 2px; padding: 7px 16px; font-family: var(--ui); font-size: 13.5px; font-weight: 500 }
 .controls button:disabled { opacity: .35; cursor: default }
@@ -110,8 +110,21 @@ select { font: inherit; font-size: 15px; padding: 7px 10px; border: 1px solid va
 .gcard p { font-size: 14.5px; margin: 3px 0 0 } .gcard .eg { color: var(--muted); font-style: italic }
 .diagram { overflow-x: auto; background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 6px }
 .diagram svg { display: block; width: 100%; min-width: 720px; height: auto }
-.stepgrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 26px; align-items: start }
-.stepgrid h3 { margin-top: 2px }
+.lead2 { font-size: 17px; margin-bottom: 14px }
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 14px }
+.hw { text-align: left; background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 12px 14px; position: relative }
+.hw .hn { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--paper); font-family: var(--ui); font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px }
+.hw b { font-family: var(--display); font-size: 17.5px; font-weight: 600 }
+.hw p { font-size: 14.5px; margin: 6px 0 0; text-align: left }
+.panel .ex { margin-top: 0 } .panel .ex + .grid2 { margin-top: 12px }
+.grid2.tight { gap: 12px; align-items: start }
+.exlab2 { font-family: var(--ui); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px }
+.r { flex-wrap: wrap } .r span { flex-basis: 100% } .r { flex-direction: column; gap: 2px }
+ol.elo { margin: 0 0 10px; padding-left: 1.3em; font-size: 14.5px; text-align: left } ol.elo li { margin-bottom: 4px }
+.prompt { border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); padding: 12px 14px; margin-bottom: 8px }
+.pl { font-family: var(--ui); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 8px 0 4px } .pl:first-child { margin-top: 0 } .pl.ok { color: var(--yes) }
+ol.psg { margin: 0; padding-left: 1.4em; font-size: 14.5px; text-align: left } ol.psg li { margin-bottom: 2px } ol.psg li.hit { font-weight: 600; color: var(--yes) } ol.psg .small { font-weight: 400 }
+.scale { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px } .scale span { font-family: var(--ui); font-size: 12px; border: 1px solid var(--rule); background: var(--bg); border-radius: 2px; padding: 3px 8px } .scale b { margin-right: 4px }
 .ex { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 14px 16px; text-align: left }
 .exlab { font-family: var(--ui); font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px }
 .ex p { margin: 0 0 6px; text-align: left }
@@ -152,7 +165,7 @@ details > div { padding-top: 6px; font-size: 15.5px }
   .card > header h2 { font-size: 24px }
   .steps { grid-template-columns: repeat(4, minmax(0, 1fr)) }
   .rung { grid-template-columns: minmax(0, 1fr) }
-  .stepgrid, .io { grid-template-columns: minmax(0, 1fr) } .arr { transform: rotate(90deg) }
+  .how { grid-template-columns: minmax(0, 1fr) }
 }
 </style>
 
@@ -302,7 +315,7 @@ const CARDS = [
     '<div class="diagram">' + DIAGRAM + "</div>" +
     '<div class="legend"><span><i class="lk"></i>Legalyze 1.0 pipeline</span><span><i class="lr"></i>New training part, from Ren et al.</span><span><i class="ld"></i>Trained models plugged in</span></div>' },
   { g: "Method", id: "steps", s: "Seven steps, with examples", title: "The method in seven steps", html: () =>
-    '<div class="steps" role="tablist" id="steps"></div><div class="panel" role="tabpanel" id="panel"></div>' +
+    '<div class="steps" role="tablist" id="steptabs"></div><div class="panel" role="tabpanel" id="panel"></div>' +
     '<p class="note" style="margin-top:12px">All on one NVIDIA L40S GPU, open models only, zero cost.</p>', init: initSteps },
   { g: "Results", id: "systems", s: "The six systems", title: "The six systems, and how they differ", html: () =>
     "<p>All six start from the same answer model, Qwen2.5-VL-7B. The five that search give it the top five passages they find, so only the features in this table differ.</p>" +
@@ -373,57 +386,113 @@ const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v
 const NS = "http://www.w3.org/2000/svg";
 function el(tag, at, text) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; return e; }
 
+// Every example below is real project data (research/pipeline/data and runs). Step 5 and 6 rankings were
+// reproduced on CPU with the saved models and embeddings.
 const STEPS = [
-  { t: "Collect the law", facts: ["4 laws", "1,488 provisions", "436 judgments"],
-    what: "The Constitution, the Pakistan Penal Code, the Code of Criminal Procedure and the Qanun-e-Shahadat Order, plus Supreme Court judgments.",
+  { t: "Collect the law", lead: "Gather the law that every answer must come from.",
+    how: [["Statutes", "The Constitution, the Pakistan Penal Code, the Code of Criminal Procedure and the Qanun-e-Shahadat Order. 1,488 provisions in total."],
+          ["Judgments", "436 Supreme Court judgments from the court’s official quarterly Case Law Updates."]],
     ex: `<div class="exrow"><span class="tag">Law</span><div><div class="addr">Constitution of Pakistan › Article 9 › Security of person</div><p class="q">“No person shall be deprived of life or liberty save in accordance with law.”</p></div></div>
          <div class="exrow"><span class="tag">Judgment</span><div><div class="addr">Supreme Court of Pakistan › Case Law Update, April to June 2023</div><p class="q">Akber-Ud-Din v. Headmaster Government High School Reshun</p></div></div>` },
-  { t: "Organise with SAHI", facts: ["5,968 SAHI passages", "5,092 plain chunks"],
-    what: "Each provision is stored on its own with its " + T("breadcrumb", "legal address") + ". For comparison, the same law is also cut into " + T("chunks", "plain chunks") + " of 2,000 characters.",
+
+  { t: "Organise with SAHI", lead: "Store the same law in two ways, so the effect of structure can be measured.",
+    how: [["SAHI, our way", "Each provision is one passage with its full legal address. 5,968 passages."],
+          ["Plain chunks, for comparison", "The same text cut every 2,000 characters (about 512 tokens), the usual size in standard RAG. Neighbouring chunks share 250 characters so a sentence cut at one edge appears whole in the next. 5,092 chunks."],
+          ["Why the chunks matter", "Systems B2 and B3 search these chunks. Same law, only the structure differs, so any gap is caused by structure. Putting Legalyze 2.0 on chunks costs 23.3 points of correctness."],
+          ["Split by provision", "1,346 units for training, 194 for development, 384 for testing. A unit is one provision or one judgment. No test unit is seen in training."]],
     ex: `<div class="vs"><div class="side ok"><span class="tag ok">SAHI passage</span><div class="addr">Constitution › Part II › Chapter 1 Fundamental Rights › Article 9</div><p class="q">“No person shall be deprived of life or liberty save in accordance with law.”</p><p class="small">One provision. Full address. Easy to cite.</p></div>
-         <div class="side no"><span class="tag no">Plain chunk 14</span><div class="addr">no address</div><p class="q">“…all be void on the ground that such law or provision is inconsistent with…”</p><p class="small">Starts mid-word and mixes Articles 8, 9, 9A and 10.</p></div></div>` },
-  { t: "Write practice questions", facts: ["3,963 questions written", "3 per provision"],
-    what: "An AI writer reads one training provision at a time and writes three questions, each with an answer and a quotation as proof.",
+         <div class="side no"><span class="tag no">Plain chunk 14</span><div class="addr">no address</div><p class="q">“…all be void on the ground that such law or provision is inconsistent with…”</p><p class="small">Starts in the middle of a word and mixes Articles 8, 9, 9A and 10.</p></div></div>` },
+
+  { t: "Write practice questions", lead: "Make practice questions automatically, because Pakistan has no legal training dataset.",
+    how: [["The writer", "Qwen2.5-VL-7B reads one training provision or judgment at a time."],
+          ["Three questions each", "Statutes get a concept, a scenario and a lookup question. Judgments get a holding, a scenario and a lookup question. Each has an answer and a word-for-word quote as proof."],
+          ["Answer known for free", "Every question comes from one known provision, so its right answer and citation are known without any human labelling."]],
     ex: `<p class="small" style="margin-bottom:8px">The three questions written from Article 9</p>
          <ul class="qs"><li><span class="tag">Concept</span>What does Article 9 of the Constitution guarantee?</li>
          <li><span class="tag">Scenario</span>If a police officer arrests someone without a warrant, what is the consequence under Article 9?</li>
-         <li><span class="tag">Lookup</span>What does Article 9 state regarding deprivation of life or liberty?</li></ul>` },
-  { t: "Check their quality", facts: ["2,714 of 3,963 kept", "15,520 comparisons"],
-    what: "Rules and an independent " + T("judge", "AI judge") + " remove bad questions. For each kept question, three candidate answers are ranked with " + T("elo", "Elo") + " and the best one is kept.",
-    ex: `<ul class="qs"><li><span class="tag no">Rejected</span><span>What does Article 9 of the Constitution guarantee?<span class="small block">Names the article, so finding it would be too easy.</span></span></li>
-         <li><span class="tag ok">Kept</span><span>What does Article 9 state regarding deprivation of life or liberty?<span class="small block">Judge: “The answer accurately and fully reflects the single sentence provided in the passage.”</span></span></li></ul>
-         <table class="mini"><thead><tr><th>Candidate answer</th><th class="num">Elo</th></tr></thead><tbody>
-         <tr class="win"><td>Restates Article 9 exactly</td><td class="num">1,079 kept</td></tr>
-         <tr><td>Restates it, adds one sentence of explanation</td><td class="num">996</td></tr>
-         <tr><td>Restates it, adds a long explanation</td><td class="num">926</td></tr></tbody></table>` },
-  { t: "Train the search model", facts: ["bge-m3", "10 hard negatives", "3 runs, 50 to 55 min each"],
-    what: "The " + T("retriever", "search model") + " learns to put the right provision above ten wrong but similar passages, called " + T("hardneg", "hard negatives") + ".",
+         <li><span class="tag">Lookup</span>What does Article 9 state regarding deprivation of life or liberty?</li></ul>
+         <p class="small">Proof quote for all three. “No person shall be deprived of life or liberty save in accordance with law.”</p>` },
+
+  { t: "Check their quality", lead: "Two filters remove bad questions, then a contest picks the best answer for each question that is left.",
+    how: [["Filter 1. Rules, written in code", "The quote must appear word for word in the provision. The answer must cite the right provision and no other, and no made-up law. Concept and scenario questions must not name the provision. 3,963 in, 972 rejected, 2,991 left."],
+          ["Filter 2. AI judge", "Gemma-4-31B, a different AI from the writer, reads the provision, the question and the answer, and answers three yes or no questions. Can the provision answer it? Is every claim in the answer stated in the provision? Is anything important left out? It must say yes to the first two. 277 rejected, 2,714 kept."],
+          ["Best answer by Elo", "The writer writes two more answers to each kept question, giving up to 3 candidates. The judge compares every pair and an Elo rating, as in chess, picks the winner."]],
+    ex: `<ul class="qs"><li><span class="tag no">Rule</span><span>“What does Article 9 of the Constitution guarantee?”<span class="small block">Rejected. It names the article, so finding the article would be too easy.</span></span></li>
+         <li><span class="tag no">Judge</span><span>“If a child aged six is not receiving free and compulsory education, what might happen?” (Article 25A)<span class="small block">The answer said the state must act “within the next ten years”. Judge said not supported. “The passage states education should be provided for children aged five to sixteen, but it does not mention a ‘ten year’ timeframe.”</span></span></li>
+         <li><span class="tag ok">Kept</span><span>“What does Article 9 state regarding deprivation of life or liberty?”<span class="small block">Judge said yes, yes, yes. “The answer accurately and fully reflects the single sentence provided in the passage.”</span></span></li></ul>`,
+    extra: `<div class="grid2 tight">
+      <div class="ex"><div class="exlab">Where 15,520 comparisons come from</div>
+        <table class="mini"><thead><tr><th class="num">Questions</th><th class="num">Answers each</th><th class="num">Pairs</th><th class="num">Both orders</th><th class="num">Judge calls</th></tr></thead><tbody>
+        <tr><td class="num">2,564</td><td class="num">3</td><td class="num">3</td><td class="num">× 2 = 6</td><td class="num">15,384</td></tr>
+        <tr><td class="num">68</td><td class="num">2</td><td class="num">1</td><td class="num">× 2 = 2</td><td class="num">136</td></tr>
+        <tr><td class="num">82</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr class="win"><td class="num">2,714</td><td></td><td></td><td></td><td class="num">15,520</td></tr></tbody></table>
+        <p class="small">Three answers make three pairs, A with B, A with C and B with C. Each pair is judged twice, once with each answer shown first, because AI judges tend to prefer whichever answer they read first. Some questions have fewer than 3 answers because extra answers that repeated another one or cited the wrong law were dropped.</p></div>
+      <div class="ex"><div class="exlab">How Elo picks the best answer</div>
+        <ol class="elo"><li>Every answer starts with <b>1,000</b> points.</li>
+        <li>In each comparison the judge names the better answer and how sure it is, from 0.5 to 1.0.</li>
+        <li>The winner takes points from the loser. Beating a strong answer earns more than beating a weak one.</li>
+        <li>A comparison moves at most about 30 points for a short provision like Article 9, and fewer for long ones.</li>
+        <li>All comparisons are replayed 3 times in random order. The answer with the most points is kept.</li></ol>
+        <table class="mini"><tbody><tr class="win"><td>Article 9, answer that restates it exactly</td><td class="num">1,078.7 kept</td></tr>
+        <tr><td>Restates it, adds one sentence of explanation</td><td class="num">995.8</td></tr>
+        <tr><td>Restates it, adds a long explanation</td><td class="num">925.5</td></tr></tbody></table>
+        <p class="small">Points only move between answers, so the three always add up to 3,000. Across all questions, Elo chose a re-written answer over the first answer in 1,990 of 2,714 cases.</p></div></div>` },
+
+  { t: "Train the search model", lead: "Teach the search model bge-m3 to rank the right provision first, using wrong passages that look right.",
+    how: [["Find tricky wrong passages", "The original search model searches for each question. Its top wrong results are kept as " + T("hardneg", "hard negatives") + ", because they look right but are not."],
+          ["Add SAHI neighbours", "3 of the 10 wrong slots go to random provisions from the same chapter. Only SAHI knows which provisions share a chapter."],
+          ["Learn", "Each step takes 8 questions, so 8 × 11 = 88 passages. The model must give each question its right passage the top score. A second rule keeps its scores close to the original model so it does not forget what it knew."],
+          ["Run", "7,706 examples in English, Urdu and Roman Urdu, 2 passes, 1,928 steps, 50 to 54 minutes per run. Done 3 times with different " + T("seed", "seeds") + "."]],
     ex: `<p class="qline">“What does Article 9 state regarding deprivation of life or liberty?”</p>
-         <div class="rank"><div class="r ok"><b>Article 9</b><span>right provision, pushed to the top</span></div>
-         <div class="r no"><b>10 similar wrong passages</b><span>pushed down</span></div></div>
-         <p class="small">Up to 3 of the wrong passages are neighbours from the same chapter, drawn from a pool of 21 such as Articles 8, 9A and 10. Only SAHI knows which provisions are neighbours.</p>` },
-  { t: "Train the answer writer", facts: ["Qwen2.5-VL-7B", "7,706 examples", "about 5 hours"],
-    what: "The " + T("generator", "answer writer") + " is trained with " + T("qlora", "QLoRA") + " to write the kept answer from the question and the top five passages.",
-    ex: `<div class="io"><div><span class="tag">Input</span><p>The question and the 5 passages found by the trained search. If Article 9 was missed, it replaces the fifth.</p></div>
-         <div class="arr">→</div>
-         <div><span class="tag ok">Learns to write</span><p class="q">“Article 9 of the Constitution of Pakistan states that no person shall be deprived of life or liberty save in accordance with law.”</p></div></div>
-         <p class="small">The same question is also given in Urdu and in Roman Urdu, “Article 9 zindagi ya azadi se mahroom karne ke hawale se kya bayan karta hai?”, with the same answer.</p>` },
-  { t: "Test on PakLawBench", facts: ["384 unseen provisions", "778 English questions", "graded 1 to 5"],
-    what: "Questions written the same way from provisions never seen in training, " + T("frozen", "frozen") + " before training. A checker verifies every citation and the AI judge scores each answer.",
-    ex: `<p class="qline"><span class="tag">Test question</span>“What does Article 10A state regarding the determination of civil rights and obligations?”</p>
-         <div class="vs"><div class="side no"><span class="tag no">B1 LLM alone · 1 of 5</span><p class="q">“Article 10A … states that ‘The State shall not deny to any person equality before the law…’”</p><p class="small">Judge: misstates Article 10A as equality instead of fair trial.</p></div>
-         <div class="side ok"><span class="tag ok">B5 Legalyze 2.0 · 5 of 5</span><p class="q">“…for the determination of his civil rights and obligations or in any criminal charge against him, a person shall be entitled to a fair trial and due process.”</p><p class="small">Search ranked Article 10A first, and the answer cites it.</p></div></div>` }
+         <div class="grid2 tight"><div><div class="exlab2">Its training group of 11 passages</div>
+           <div class="rank"><div class="r ok"><b>Article 9</b><span>the right passage</span></div>
+           <div class="r no"><b>7 judgments the original model ranked highest</b><span>Muhammad Afzal v. Secretary, Establishment Division · Muhammad Nawaz v. Additional District and Sessions Judge · Iqbal Khan Noori v. NAB · Tahir Naqash v. The State · Khawaja Salman Rafique v. NAB · MQM (Pakistan) v. Pakistan · Beena v. Raj Muhammad</span></div>
+           <div class="r no"><b>3 chapter neighbours</b><span>picked at random from 21 Fundamental Rights articles, such as Articles 8, 9A and 10</span></div></div></div>
+         <div><div class="exlab2">Ranking for this question</div>
+           <table class="mini"><thead><tr><th></th><th>Before training</th><th>After training</th></tr></thead><tbody>
+           <tr><td>1st</td><td>Muhammad Afzal v. Secretary (0.615)</td><td class="y">Article 9 (0.755)</td></tr>
+           <tr><td>2nd</td><td class="y">Article 9 (0.608)</td><td>Muhammad Afzal v. Secretary (0.731)</td></tr></tbody></table>
+           <p class="small">Numbers are similarity scores. This is a training question, so it shows what training does. Gains on unseen questions are in card 10.</p></div></div>` },
+
+  { t: "Train the answer writer", lead: "Teach Qwen2.5-VL-7B to answer from the passages it is given and to cite them.",
+    how: [["Same search as real use", "The trained hybrid search (keyword plus trained meaning search) finds 5 passages for each practice question, exactly as when a real user asks."],
+          ["Safety net", "If the right provision is not among the 5, it replaces passage 5, so the model never learns to answer without evidence. This was needed in 110 of 7,706 examples (1.4%)."],
+          ["What is learned", "The model reads the instruction, the 5 passages and the question, and learns to write the answer kept in step 4. Only the answer part counts in training."],
+          [T("qlora", "QLoRA"), "The 7-billion-number model is frozen and compressed. Small add-on layers with 40.4 million numbers (about 0.5%) are trained. 2 passes, 964 updates of 16 examples, 298 minutes. Training loss fell from 0.73 at the start to 0.21 on average."]],
+    ex: `<div class="prompt"><div class="pl">Instruction</div><p class="small">“You are a legal research assistant for Pakistani law. Answer the question in English using only the numbered passages. Cite every provision or judgment you rely on by its full name…”</p>
+         <div class="pl">5 passages found by the trained search</div>
+         <ol class="psg"><li>Muhammad Afzal v. Secretary, Establishment Division <span class="small">judgment</span></li>
+         <li>Muhammad Nawaz v. Additional District and Sessions Judge <span class="small">judgment</span></li>
+         <li class="hit">Article 9 of the Constitution <span class="small">the right provision, found, so nothing was replaced</span></li>
+         <li>Khawaja Salman Rafique v. NAB <span class="small">judgment</span></li>
+         <li>Zulfiqar Ahmed Bhutta v. Federation of Pakistan <span class="small">judgment</span></li></ol>
+         <div class="pl">Question</div><p class="q">“What does Article 9 state regarding deprivation of life or liberty?”</p>
+         <div class="pl ok">Answer the model learns to write</div><p class="q">“Article 9 of the Constitution of Pakistan states that no person shall be deprived of life or liberty save in accordance with law.”</p></div>
+         <p class="small">Four of the five passages are wrong, so the model also learns to ignore distractors. The same question is also given in Urdu and Roman Urdu with the same English answer.</p>` },
+
+  { t: "Test on PakLawBench", lead: "Ask every system the same unseen questions and grade every answer automatically.",
+    how: [["Unseen questions", "Written the same way from the 384 test units and passed the same two filters (778 of 1,138 kept). Fixed with a " + T("frozen", "SHA-256 fingerprint") + " before any training."],
+          ["Citation checker, code", "Finds every provision or case the answer cites and looks it up in the law collection. Not found means made up. It also checks whether the right provision is cited."],
+          ["AI judge, Gemma-4-31B", "Sees the correct provision, a reference answer, the question, the system’s answer, the passages the system was shown and the sources it cites. Gives a score from 1 to 5 and two yes or no checks."],
+          ["What is counted", "Legally correct means a score of 4 or 5. Made-up content means a made-up citation or a claim the evidence does not support. Citation support means the cited sources back the claims."]],
+    ex: `<div class="scale"><span><b>5</b> correct and complete</span><span><b>4</b> correct, small omission</span><span><b>3</b> partly correct</span><span><b>2</b> mostly wrong</span><span><b>1</b> wrong or no answer</span></div>
+         <p class="qline"><span class="tag">Test question</span>“What does Article 10A state regarding the determination of civil rights and obligations?”</p>
+         <div class="vs"><div class="side no"><span class="tag no">B1 LLM alone · score 1</span><p class="q">“Article 10A … states that ‘The State shall not deny to any person equality before the law…’”</p><p class="small">Supported by evidence, no. So it counts as made-up. Judge says it “completely misstates Article 10A by attributing the principle of equality to it instead of fair trial and due process”.</p></div>
+         <div class="side ok"><span class="tag ok">B5 Legalyze 2.0 · score 5</span><p class="q">“…for the determination of his civil rights and obligations or in any criminal charge against him, a person shall be entitled to a fair trial and due process.”</p><p class="small">Search ranked Article 10A first. Cites Article 10A, which exists and supports the answer. Counts as legally correct and not made-up.</p></div></div>` }
 ];
 function initSteps() {
-  const s = document.getElementById("steps");
+  const s = document.getElementById("steptabs");
   STEPS.forEach((st, i) => { const b = document.createElement("button"); b.setAttribute("role", "tab"); b.innerHTML = '<span class="n">' + (i + 1) + "</span>" + st.t; b.addEventListener("click", () => step(i)); s.appendChild(b); });
   step(0);
 }
 function step(i) {
-  [...document.getElementById("steps").children].forEach((b, j) => b.setAttribute("aria-selected", String(i === j)));
+  [...document.getElementById("steptabs").children].forEach((b, j) => b.setAttribute("aria-selected", String(i === j)));
   const s = STEPS[i];
-  document.getElementById("panel").innerHTML = '<div class="stepgrid"><div><h3>Step ' + (i + 1) + ". " + s.t + "</h3><p>" + s.what + '</p><div class="facts">' +
-    s.facts.map((f) => '<span class="fact">' + f + "</span>").join("") + '</div></div><div class="ex"><div class="exlab">Real example from the project</div>' + s.ex + "</div></div>";
+  document.getElementById("panel").innerHTML = "<h3>Step " + (i + 1) + ". " + s.t + '</h3><p class="lead2">' + s.lead + "</p>" +
+    '<div class="how">' + s.how.map((h, k) => '<div class="hw"><span class="hn">' + (k + 1) + "</span><b>" + h[0] + "</b><p>" + h[1] + "</p></div>").join("") + "</div>" +
+    '<div class="ex"><div class="exlab">Real example from the project</div>' + s.ex + "</div>" + (s.extra || "");
+  document.getElementById("cbody").scrollTop = 0;
 }
 
 const SYSDESC = {
@@ -573,6 +642,13 @@ document.addEventListener("click", (e) => {
 });
 document.getElementById("cbody").addEventListener("scroll", hidePop);
 
+// Never break a line at a hyphen inside a word (made-up, bge-m3): swap in non-breaking hyphens as content renders.
+function nobreak(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) if (/\w-\w/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/(\w)-(?=\w)/g, "$1\u2011");
+}
+["cbody", "pop", "tocnav", "mobsel"].forEach((id) => { const r = document.getElementById(id); nobreak(r);
+  new MutationObserver(() => nobreak(r)).observe(r, { childList: true, subtree: true, characterData: true }); });
 const start = CARDS.findIndex((c) => "#" + c.id === location.hash);
 show(start >= 0 ? start : 0);
 </script>
