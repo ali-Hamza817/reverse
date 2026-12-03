@@ -4,278 +4,193 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@500;600&display=swap">
 <style>
-/* Layout: a classic printed brief on cream paper, one centred reading column, sticky section bar, interactive panels. */
+/* Layout: a printed brief on cream paper. Contents fixed on the left, one card (slide) at a time on the right. */
 :root {
   --bg: #fbf6e9; --paper: #fffcf3; --ink: #111111; --muted: #4a4438; --rule: #e2d8c1; --soft: #f4ecd9;
   --accent: #6e1d1d; --b1: #a59e8f; --b2: #c4b9a2; --b3: #b5532a; --b4: #2c7a6e; --b5: #26386e; --b6: #111111;
+  --yes: #1f5a3a; --no: #9b2f22;
   --serif: "Source Serif 4", Georgia, "Times New Roman", serif; --display: "EB Garamond", Garamond, Georgia, serif;
   --ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
 }
 * { box-sizing: border-box }
-html, body { background: var(--bg); color: var(--ink) }
-body { font-family: var(--serif); font-size: 17px; line-height: 1.65; margin: 0;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg) }
-.col { max-width: 860px; margin: 0 auto }
-header.top { padding-block: 44px 18px; border-bottom: 2px solid var(--ink) }
-.kicker { font-family: var(--ui); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600 }
-h1 { font-family: var(--display); font-weight: 600; font-size: clamp(34px, 6vw, 50px); line-height: 1.08; margin: 8px 0 10px; text-wrap: balance }
-.byline { color: var(--muted); font-size: 15px }
-nav.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule);
-  margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding: 0 max(16px, env(safe-area-inset-left, 0px)) }
-nav.bar .in { max-width: 860px; margin: 0 auto; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none }
-nav.bar a { font-family: var(--ui); font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; padding: 11px 10px; white-space: nowrap; border-bottom: 2px solid transparent }
-nav.bar a:hover, nav.bar a.on { color: var(--ink); border-bottom-color: var(--accent) }
-section { padding-block: 38px 6px; scroll-margin-top: 56px }
-h2 { font-family: var(--display); font-weight: 600; font-size: 31px; line-height: 1.2; margin: 0 0 14px; text-wrap: balance }
-h3 { font-family: var(--display); font-weight: 600; font-size: 22px; margin: 22px 0 8px }
-p { margin: 0 0 14px; max-width: 70ch }
-.lead { font-size: 19px }
-.note { font-size: 15px; color: var(--muted) }
-.box { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 18px 20px; margin: 16px 0 }
+html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink) }
+body { font-family: var(--serif); font-size: 16.5px; line-height: 1.6 }
+button { font: inherit; color: inherit; cursor: pointer }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.app { display: grid; grid-template-columns: 290px minmax(0, 1fr); height: 100% }
+/* left: contents */
+.toc { border-right: 2px solid var(--ink); overflow-y: auto; padding: max(22px, env(safe-area-inset-top, 0px)) 18px 22px max(18px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 14px }
+.toc .kicker { font-family: var(--ui); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600 }
+.toc h1 { font-family: var(--display); font-weight: 600; font-size: 27px; line-height: 1.1; margin: 4px 0 2px }
+.toc .by { font-size: 13.5px; color: var(--muted) }
+.toc .grp { font-family: var(--ui); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 8px 0 2px; font-weight: 600 }
+.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px }
+.toc button { width: 100%; text-align: left; background: none; border: 0; border-left: 3px solid transparent; padding: 6px 8px; font-size: 15px; line-height: 1.3; display: flex; gap: 8px }
+.toc button .n { font-family: var(--ui); font-size: 12px; color: var(--muted); min-width: 18px; padding-top: 2px; font-variant-numeric: tabular-nums }
+.toc button:hover { background: var(--soft) }
+.toc button[aria-current="true"] { border-left-color: var(--accent); background: var(--paper); font-weight: 600 }
+.toc .foot { margin-top: auto; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 10px }
+/* right: the stage */
+.stage { display: flex; flex-direction: column; min-width: 0; height: 100%; padding: max(18px, env(safe-area-inset-top, 0px)) max(22px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) 22px }
+.mobilebar { display: none }
+.card { flex: 1; min-height: 0; background: var(--paper); border: 1px solid var(--rule); box-shadow: 0 1px 0 var(--rule); border-radius: 4px; display: flex; flex-direction: column }
+.card > header { padding: 18px 26px 12px; border-bottom: 1px solid var(--rule) }
+.card > header .sec { font-family: var(--ui); font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600 }
+.card > header h2 { font-family: var(--display); font-weight: 600; font-size: 30px; line-height: 1.15; margin: 2px 0 0; text-wrap: balance }
+.body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 26px 22px }
+.controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px }
+.controls button { background: var(--paper); border: 1px solid var(--ink); border-radius: 2px; padding: 7px 16px; font-family: var(--ui); font-size: 13.5px; font-weight: 500 }
+.controls button:disabled { opacity: .35; cursor: default }
+.controls .count { font-family: var(--ui); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums }
+p { margin: 0 0 12px; max-width: 74ch }
+.lead { font-size: 18px }
+.note { font-size: 14px; color: var(--muted) }
+h3 { font-family: var(--display); font-weight: 600; font-size: 21px; margin: 16px 0 6px }
+.box { background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 14px 16px; margin: 12px 0 }
 .box.rq { border-left: 4px solid var(--accent) }
 .box h3:first-child { margin-top: 0 }
-button { font: inherit; color: inherit; cursor: pointer }
-button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
-/* clickable terms */
-.t { background: none; border: 0; padding: 0; font-family: inherit; font-size: inherit; border-bottom: 1px dotted var(--accent); color: var(--ink) }
-.t:hover { color: var(--accent) }
-#pop { position: absolute; z-index: 20; max-width: min(360px, calc(100vw - 32px)); background: var(--ink); color: var(--paper); padding: 12px 14px;
-  border-radius: 4px; font-size: 15px; line-height: 1.5; box-shadow: 0 6px 20px rgba(0,0,0,.18) }
-#pop b { display: block; font-family: var(--ui); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; color: #e9dcbf }
-/* three parts */
-.parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 8px }
-.part { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0 }
-.part.main { border: 2px solid var(--ink) }
-.part .num { font-family: var(--display); font-size: 15px; font-weight: 600; color: var(--accent); letter-spacing: .04em }
-.part h3 { margin: 0; font-size: 21px }
-.badge { align-self: flex-start; font-family: var(--ui); font-size: 11.5px; font-weight: 600; letter-spacing: .04em; padding: 3px 8px; border-radius: 2px }
+ul.clean { padding-left: 1.2em; margin: 0 0 12px } ul.clean li { margin-bottom: 5px; max-width: 72ch }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0 }
+.tile { background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 13px 14px }
+.tile .big { font-family: var(--display); font-size: 36px; font-weight: 600; line-height: 1 }
+.tile .lab { font-size: 14px; color: var(--muted); margin-top: 6px }
+.badge { display: inline-block; font-family: var(--ui); font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 3px 8px; border-radius: 2px }
 .badge.done { background: var(--ink); color: var(--paper) } .badge.later { background: var(--soft); color: var(--muted); border: 1px solid var(--rule) }
-.part p { font-size: 15.5px; margin: 0 }
-details { border-top: 1px solid var(--rule); padding: 8px 0 } details:last-child { border-bottom: 1px solid var(--rule) }
+.part { background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.part.main { border: 2px solid var(--ink) }
+.part .num { font-family: var(--display); font-weight: 600; color: var(--accent); letter-spacing: .04em }
+.part h3 { margin: 0 }
+.part p { font-size: 15px; margin: 0 }
+.t { background: none; border: 0; padding: 0; font-family: inherit; font-size: inherit; border-bottom: 1px dotted var(--accent) }
+.t:hover { color: var(--accent) }
+#pop { position: fixed; z-index: 30; max-width: min(360px, calc(100vw - 24px)); background: var(--ink); color: var(--paper); padding: 12px 14px; border-radius: 4px; font-size: 14.5px; line-height: 1.5; box-shadow: 0 6px 20px rgba(0,0,0,.2) }
+#pop b { display: block; font-family: var(--ui); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; color: #e9dcbf }
+.tw { overflow-x: auto; margin: 10px 0 }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; font-variant-numeric: tabular-nums }
+th, td { text-align: left; padding: 6px 9px; border-bottom: 1px solid var(--rule); vertical-align: top }
+th { font-family: var(--ui); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--ink) }
+td.num, th.num { text-align: right } td.c, th.c { text-align: center }
+tr.ours td { font-weight: 600 }
+.y { color: var(--yes); font-weight: 600 } .x { color: var(--no) }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; vertical-align: 0 }
+/* steps, chips, charts */
+.steps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px }
+.steps button { background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 7px 4px; font-family: var(--ui); font-size: 11.5px; line-height: 1.3; min-width: 0 }
+.steps button .n { display: block; font-family: var(--display); font-size: 19px; font-weight: 600 }
+.steps button[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink) }
+.panel { background: var(--bg); border: 1px solid var(--rule); border-top: 3px solid var(--ink); border-radius: 0 0 4px 4px; padding: 14px 18px; margin-top: 6px }
+.panel h3 { margin-top: 0 }
+.facts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px }
+.fact { font-family: var(--ui); font-size: 12.5px; background: var(--paper); border: 1px solid var(--rule); border-radius: 2px; padding: 3px 8px; font-variant-numeric: tabular-nums }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px }
+.chips button { font-family: var(--ui); font-size: 12.5px; padding: 6px 10px; border: 1px solid var(--rule); background: var(--bg); border-radius: 2px }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink) }
+.chart { background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 10px 8px 6px }
+.chart { overflow-x: auto }
+.chart svg { width: 100%; min-width: 560px; height: auto; display: block }
+.reading { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; margin: 12px 0 }
+.ladder { display: flex; flex-direction: column; gap: 10px }
+.rung { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 14px; background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 12px 14px }
+.rung .from { font-family: var(--display); font-weight: 600; font-size: 17px; line-height: 1.25 }
+.rung .from span { display: block; font-family: var(--ui); font-size: 11.5px; color: var(--muted); font-weight: 500; letter-spacing: .03em }
+.rung p { margin: 0 0 6px; font-size: 15px }
+.delta { display: flex; flex-wrap: wrap; gap: 6px }
+.d { font-family: var(--ui); font-size: 12px; padding: 3px 8px; border-radius: 2px; border: 1px solid var(--rule); background: var(--paper); font-variant-numeric: tabular-nums }
+.d.good { border-color: var(--yes); color: var(--yes) } .d.bad { border-color: var(--no); color: var(--no) }
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 10px }
+select { font: inherit; font-size: 15px; padding: 7px 10px; border: 1px solid var(--ink); border-radius: 2px; background: var(--paper); color: var(--ink) }
+.gsearch { width: 100%; font: inherit; font-size: 15px; padding: 9px 12px; border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); color: var(--ink); margin-bottom: 10px }
+.gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px }
+.gcard { background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 11px 13px; min-width: 0 }
+.gcard b { font-family: var(--display); font-size: 18px; font-weight: 600 }
+.gcard p { font-size: 14.5px; margin: 3px 0 0 } .gcard .eg { color: var(--muted); font-style: italic }
+.diagram { overflow-x: auto; background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 6px }
+.diagram svg { display: block; width: 100%; min-width: 720px; height: auto }
+details { border-top: 1px solid var(--rule); padding: 8px 0 } details:last-of-type { border-bottom: 1px solid var(--rule) }
 summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px }
 summary::-webkit-details-marker { display: none }
 summary::after { content: "+"; font-family: var(--ui); color: var(--accent) } details[open] > summary::after { content: "\2212" }
-details > div { padding-top: 8px; font-size: 16px }
-.part details { border: 0; padding: 6px 0 0 } .part details > div { font-size: 15px }
-/* glossary */
-.gsearch { width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); color: var(--ink); margin-bottom: 12px }
-.gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px }
-.gcard { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 12px 14px; min-width: 0 }
-.gcard b { font-family: var(--display); font-size: 19px; font-weight: 600 }
-.gcard p { font-size: 15px; margin: 4px 0 0 }
-.gcard .eg { color: var(--muted); font-style: italic }
-/* stepper */
-.steps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 10px 0 0 }
-.steps button { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 8px 4px; font-family: var(--ui); font-size: 12px; line-height: 1.3; min-width: 0 }
-.steps button .n { display: block; font-family: var(--display); font-size: 20px; font-weight: 600 }
-.steps button[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink) }
-.panel { background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--ink); border-radius: 0 0 4px 4px; padding: 18px 20px; margin-top: 6px }
-.panel h3 { margin-top: 0 }
-.facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px }
-.fact { font-family: var(--ui); font-size: 13px; background: var(--soft); border: 1px solid var(--rule); border-radius: 2px; padding: 4px 9px; font-variant-numeric: tabular-nums }
-/* tables */
-.tw { overflow-x: auto; margin: 12px 0 }
-table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums }
-th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top }
-th { font-family: var(--ui); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--ink) }
-td.num, th.num { text-align: right }
-tr.ours td { font-weight: 600 }
-/* charts */
-.mbtns { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px }
-.mbtns button { font-family: var(--ui); font-size: 13px; padding: 6px 11px; border: 1px solid var(--rule); background: var(--paper); border-radius: 2px }
-.mbtns button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink) }
-.chart { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 14px 10px 8px }
-.chart svg { width: 100%; height: auto; display: block }
-.chart .cap { font-size: 14px; color: var(--muted); padding: 4px 8px 0 }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 10px 0 }
-.tile { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 14px }
-.tile .big { font-family: var(--display); font-size: 38px; font-weight: 600; line-height: 1 }
-.tile .lab { font-size: 14.5px; color: var(--muted); margin-top: 6px }
-ul.clean { padding-left: 1.2em; margin: 0 0 14px } ul.clean li { margin-bottom: 6px; max-width: 70ch }
-footer { margin-top: 40px; padding-block: 18px 40px; border-top: 2px solid var(--ink); font-size: 14px; color: var(--muted) }
-@media (max-width: 640px) {
+details > div { padding-top: 6px; font-size: 15.5px }
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr) }
+  .toc { display: none }
+  .stage { padding: max(10px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)) }
+  .mobilebar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px }
+  .mobilebar select { flex: 1; min-width: 0 }
+  .card > header, .body { padding-left: 16px; padding-right: 16px }
+  .card > header h2 { font-size: 24px }
   .steps { grid-template-columns: repeat(4, minmax(0, 1fr)) }
-  body { font-size: 16.5px }
+  .rung { grid-template-columns: minmax(0, 1fr) }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth } }
 </style>
 
-<div class="col">
-<header class="top">
-  <div class="kicker">Master's thesis, progress update, 4 December 2026</div>
-  <h1>Legalyze 2.0, Part 1: organising the law and training the AI</h1>
-  <div class="byline">Ali Hamza, MS Software Engineering, NUST. Every number on this page is a measured result from the frozen test run. Nothing is estimated.</div>
-</header>
+<div class="app">
+  <aside class="toc" aria-label="Contents">
+    <div>
+      <div class="kicker">MS thesis, progress update</div>
+      <h1>Legalyze 2.0, Part 1</h1>
+      <div class="by">Ali Hamza, MS Software Engineering, NUST. 4 December 2026.</div>
+    </div>
+    <nav id="tocnav"></nav>
+    <div class="foot">Every number is a measured result from the frozen test run. Nothing is estimated. Use the arrow keys to move between cards.</div>
+  </aside>
+
+  <main class="stage">
+    <div class="mobilebar"><select id="mobsel" aria-label="Go to card"></select></div>
+    <article class="card" aria-live="polite">
+      <header><div class="sec" id="csec"></div><h2 id="ctitle"></h2></header>
+      <div class="body" id="cbody"></div>
+    </article>
+    <div class="controls">
+      <button id="prev">Previous</button>
+      <span class="count" id="count"></span>
+      <button id="next">Next</button>
+    </div>
+  </main>
 </div>
-
-<nav class="bar" aria-label="Sections"><div class="in">
-  <a href="#overview">Overview</a><a href="#parts">Three parts</a><a href="#terms">Key terms</a><a href="#problem">Problem</a>
-  <a href="#method">What we did</a><a href="#systems">Systems</a><a href="#results">Results</a><a href="#answers">Answers</a><a href="#limits">Limits</a>
-</div></nav>
-
-<main class="col">
-
-<section id="overview">
-  <h2>The project in one minute</h2>
-  <p class="lead">An <button class="t" data-g="llm">AI chatbot</button> can answer a legal question in fluent English and still be wrong, or cite a section of law that does not exist. Legalyze is a system for Pakistani law that tries to fix this.</p>
-  <p>Legalyze 1.0, my published paper, made the AI <em>find</em> the right law first. It stores every provision with its full legal address, a method called <button class="t" data-g="sahi">SAHI</button>, and searches it before answering. Ren et al. (2026), the base paper, took a different route. They made the AI <em>learn</em> the law by training it on thousands of <button class="t" data-g="synthetic">practice questions written automatically</button> from the law.</p>
-  <p>Legalyze 2.0 does both, and tests which part matters most. Because the full project is large, I have split it into three parts. <strong>Part 1 is my thesis and is a complete piece of research on its own</strong>, with its question answered by measured results. Parts 2 and 3 build on it with additional research later.</p>
-</section>
-
-<section id="parts">
-  <h2>Legalyze 2.0 in three parts</h2>
-  <p>Each part answers one research question. Click a part to see what is already done.</p>
-  <div class="parts">
-    <article class="part main">
-      <div class="num">PART 1</div>
-      <span class="badge done">Complete, my MS thesis</span>
-      <h3>Structure, training, or both?</h3>
-      <p>For English questions on Pakistani law, which gives more reliable answers with correct citations: organising the law, training the AI, or both together?</p>
-      <details><summary>What is done</summary><div>Corpus organised, 2,714 checked practice questions, search model and answer writer trained, five systems compared on 778 unseen test questions, every part tested on its own, and the automatic grader checked. All results are measured.</div></details>
-    </article>
-    <article class="part">
-      <div class="num">PART 2</div>
-      <span class="badge later">Future research</span>
-      <h3>Urdu and Roman Urdu</h3>
-      <p>Can training on translated practice questions give Urdu and Roman Urdu users answers as reliable as English users get?</p>
-      <details><summary>Starting point and planned research</summary><div>Early measured results exist: questions were translated and filtered automatically (2,708 Urdu and 2,284 Roman Urdu for training, 775 and 652 for testing), and the gains over Legalyze 1.0 were 11.6 points in Urdu and 24.2 points in Roman Urdu. Additional research planned: checking the translations with native speakers, testing on real questions asked by people, and studying how Roman Urdu's many spellings affect search.</div></details>
-    </article>
-    <article class="part">
-      <div class="num">PART 3</div>
-      <span class="badge later">Future research</span>
-      <h3>Can AI judges be trusted?</h3>
-      <p>Can an AI judge be trusted to choose training data and to grade legal answers in place of lawyers?</p>
-      <details><summary>Starting point and planned research</summary><div>Early findings exist: the AI grader passed automatic checks (98%, 100%, 99%), and the AI judge was found to prefer longer answers, which is why its choice of training data did not help. Additional research planned: comparing the AI judge with lawyers' grades (a check sheet is ready), and testing whether a judge that is corrected for answer length can choose better training data.</div></details>
-    </article>
-  </div>
-</section>
-
-<section id="terms">
-  <h2>Key terms in plain words</h2>
-  <p>Any dotted word on this page opens its meaning when you click it. All terms are also listed here. Type to search.</p>
-  <input class="gsearch" id="gsearch" type="search" placeholder="Search terms, for example retriever or hard negative" aria-label="Search terms">
-  <div class="gloss" id="gloss"></div>
-</section>
-
-<section id="problem">
-  <h2>Part 1: the problem</h2>
-  <p>Large language models often invent legal facts. Studies of public chatbots found false legal statements in more than half of their answers, and even commercial legal tools built on search still make things up. In our own test, a 7-billion-parameter model answering Pakistani legal questions from memory was correct in only 1 out of 100 cases.</p>
-  <p>Two ideas exist to fix this, and nobody had compared them on the same law. The first is to give the AI the right evidence by <button class="t" data-g="rag">searching the law before answering</button>, and to keep the law's structure so the search finds exact provisions. The second is to <button class="t" data-g="finetune">train</button> the search model and the answer writer on practice questions made from the law.</p>
-  <div class="box rq">
-    <h3>Research question of Part 1</h3>
-    <p style="margin-bottom:8px">For English questions on Pakistani statutes and Supreme Court judgments, does joining structure-aware search with training on automatically written practice questions give more reliable, better cited answers than structure alone or training alone?</p>
-    <ul class="clean" style="margin:0">
-      <li><strong>RQ1.1</strong> Which matters more, organising the law or training the AI?</li>
-      <li><strong>RQ1.2</strong> What should be trained, the <button class="t" data-g="retriever">search model</button>, the <button class="t" data-g="generator">answer writer</button>, or both?</li>
-      <li><strong>RQ1.3</strong> How many practice questions are needed?</li>
-    </ul>
-  </div>
-</section>
-
-<section id="method">
-  <h2>Part 1: what we built and did</h2>
-  <p>Seven steps, from raw law to graded answers. Click each step.</p>
-  <div class="steps" role="tablist" id="steps"></div>
-  <div class="panel" role="tabpanel" id="panel" aria-live="polite"></div>
-  <p class="note" style="margin-top:12px">Hardware and cost. Everything ran on one NVIDIA L40S graphics card (46 GB) on the cluster, using only open models, at no cost.</p>
-</section>
-
-<section id="systems">
-  <h2>The five systems we compared</h2>
-  <p>All five use the same base answer model, Qwen2.5-VL-7B, and the same amount of evidence, so the comparison is fair. Each one is a <button class="t" data-g="baseline">baseline</button> for the next.</p>
-  <div class="tw"><table>
-    <thead><tr><th>System</th><th>What it does</th></tr></thead>
-    <tbody>
-      <tr><td>B1 LLM alone</td><td>Answers from memory. No search, no training.</td></tr>
-      <tr><td>B2 Vanilla RAG</td><td>Searches plain text chunks with an untrained search model.</td></tr>
-      <tr><td>B3 Ren-style</td><td>Plain text chunks, with the search model and answer writer trained on practice questions (the base paper's method).</td></tr>
-      <tr><td>B4 Legalyze 1.0</td><td>The law organised with SAHI, keyword plus meaning search merged by RRF, nothing trained. Run here with the same untrained Qwen model, not the paid gpt-4o-mini of the live app, so only training differs from B5.</td></tr>
-      <tr class="ours"><td>B5 Legalyze 2.0</td><td>SAHI plus hybrid search, with the search model and answer writer trained. This is Part 1's system.</td></tr>
-    </tbody>
-  </table></div>
-</section>
-
-<section id="results">
-  <h2>Results on 778 unseen English questions</h2>
-  <p>Choose a measure. Grey bars are the simple baselines, rust is Ren-style, green is Legalyze 1.0, blue is Legalyze 2.0, and black is Legalyze 2.0 using <button class="t" data-g="dense">meaning search</button> only.</p>
-  <div class="mbtns" id="mbtns"></div>
-  <div class="chart"><svg id="chart" viewBox="0 0 760 300" role="img" aria-label="Results chart"></svg><div class="cap" id="cap"></div></div>
-
-  <div class="tw"><table>
-    <thead><tr><th>System</th><th class="num">Legally correct</th><th class="num">Made-up content</th><th class="num">Citations support answer</th><th class="num">Cites right provision</th><th class="num">Right law in top 10</th></tr></thead>
-    <tbody id="rtable"></tbody>
-  </table></div>
-  <p class="note">Search results for Ren-style and Legalyze 2.0 are averaged over three training runs (different <button class="t" data-g="seed">seeds</button>), and changed by less than 0.003 between runs.</p>
-
-  <h3>Can the automatic grader be trusted?</h3>
-  <p>Before using the <button class="t" data-g="judge">AI judge</button>, we tested it on 200 questions with answers whose correctness we already knew.</p>
-  <div class="tiles">
-    <div class="tile"><div class="big">98%</div><div class="lab">of correct answers accepted as correct</div></div>
-    <div class="tile"><div class="big">100%</div><div class="lab">of answers we deliberately turned false were caught</div></div>
-    <div class="tile"><div class="big">99%</div><div class="lab">of answers taken from a different question were caught</div></div>
-  </div>
-
-  <h3>What each part adds</h3>
-  <p>An <button class="t" data-g="ablation">ablation</button> changes one part of Legalyze 2.0 at a time and measures the change in legally correct answers (74.7% for the full system).</p>
-  <div class="chart"><svg id="abl" viewBox="0 0 760 250" role="img" aria-label="What each part adds"></svg><div class="cap">Points of change in legally correct answers compared with full Legalyze 2.0. Blue means better, rust means worse.</div></div>
-
-  <h3>How many practice questions are needed?</h3>
-  <div class="tw"><table>
-    <thead><tr><th>Practice examples used for training</th><th class="num">Legally correct</th></tr></thead>
-    <tbody><tr><td>944</td><td class="num">73.0%</td></tr><tr><td>4,718</td><td class="num">73.7%</td></tr><tr class="ours"><td>7,706 (all)</td><td class="num">74.7%</td></tr></tbody>
-  </table></div>
-  <p class="note">The difference between 944 and 7,706 examples (1.7 points) is not <button class="t" data-g="significant">statistically significant</button>.</p>
-</section>
-
-<section id="answers">
-  <h2>Answers to the research questions</h2>
-  <details open><summary>RQ1.1 Which matters more, organising the law or training the AI?</summary><div>
-    <p><strong>Organising the law.</strong> Legalyze 1.0, with nothing trained, is correct in 72.4% of answers against 56.8% for Ren-style training, a gain of 15.6 points, and it makes things up less than half as often (10.7% against 26.9%). Both differences are significant. Taking SAHI out of Legalyze 2.0 costs 23.3 points.</p></div></details>
-  <details><summary>RQ1.2 What should be trained?</summary><div>
-    <p>Training the <strong>search model</strong> raises correctness (75.8%, a significant 3.5 points above Legalyze 1.0). Training the <strong>answer writer</strong> mainly improves citations (citations that support the answer rise from 75.4% to 87.4%, while correctness stays at 72.5%). Training both and using meaning search alone gives the best system, 79.9% correct, a significant 7.6 points above Legalyze 1.0.</p></div></details>
-  <details><summary>RQ1.3 How many practice questions are needed?</summary><div>
-    <p>About <strong>one thousand</strong> good practice examples already give most of the benefit (73.0% with 944 against 74.7% with 7,706, not significant). This makes the method practical for countries with little legal data.</p></div></details>
-  <details><summary>Main research question. Is joining both better than either alone?</summary><div>
-    <p><strong>Yes against training alone, and yes for citations against structure alone.</strong> Legalyze 2.0 is 17.9 points more often correct than Ren-style training and makes things up 15.7 points less often. Compared with Legalyze 1.0 its citations support the answer 12.9 points more often (88.3% against 75.4%) and cite the right provision 11.1 points more often, both significant. Its gain in correctness with hybrid search (+2.3 points) is not significant, but with meaning search alone it reaches 79.9%, a significant gain.</p></div></details>
-</section>
-
-<section id="limits">
-  <h2>Honest limits of Part 1</h2>
-  <ul class="clean">
-    <li>With the standard hybrid search, the gain in correctness over Legalyze 1.0 (74.7% against 72.4%) is not significant (<button class="t" data-g="pvalue">p</button> about 0.06). The clear gains are in citations.</li>
-    <li>The best setting, meaning search alone, was identified on the test questions, so it should be confirmed on the 194 development provisions in future work.</li>
-    <li>Grading is automatic. The judge passed its automatic checks, but no lawyer has graded these answers yet. This is the subject of Part 3.</li>
-    <li>Test questions were written automatically from the law, not asked by real people.</li>
-    <li>Each answer writer was trained once. The search models were trained three times.</li>
-    <li>The trained models learned from 7,706 examples, which include Urdu and Roman Urdu translations of the 2,714 English questions. Part 1 reports only their English results.</li>
-  </ul>
-  <div class="box">
-    <h3>Status</h3>
-    <p style="margin:0">All Part 1 experiments are finished and every number above is measured. A full journal manuscript reporting this work has been prepared for Expert Systems (Wiley). The remaining work for the thesis is writing the chapters.</p>
-  </div>
-</section>
-
-<footer>Source of all numbers: the frozen PakLawBench evaluation (English test set, 778 questions, fingerprinted with SHA-256 before training), with 95% bootstrap confidence intervals and paired bootstrap significance tests.</footer>
-</main>
-
 <div id="pop" role="dialog" hidden></div>
 
 <script>
+// ===================== measured data =====================
+const SYS = [
+  { id: "B1", name: "B1 LLM alone", col: "--b1", v: { correct: 1.0, halluc: 99.2, support: 0.9, recall: 32.8, r10: null } },
+  { id: "B2", name: "B2 Vanilla RAG", col: "--b2", v: { correct: 50.8, halluc: 22.2, support: 62.0, recall: 67.5, r10: 80.7 } },
+  { id: "B3", name: "B3 Ren-style", col: "--b3", v: { correct: 56.8, halluc: 26.9, support: 68.8, recall: 74.3, r10: 93.8 } },
+  { id: "B4", name: "B4 Legalyze 1.0", col: "--b4", v: { correct: 72.4, halluc: 10.7, support: 75.4, recall: 70.4, r10: 88.0 } },
+  { id: "B5", name: "B5 Legalyze 2.0", col: "--b5", v: { correct: 74.7, halluc: 11.2, support: 88.3, recall: 81.5, r10: 91.4 } },
+  { id: "B5d", name: "B5 Legalyze 2.0, meaning search only", col: "--b6", v: { correct: 79.9, halluc: 8.7, support: 91.6, recall: 87.4, r10: 97.2 } }
+];
+const MET = [
+  ["correct", "Legally correct", true], ["halluc", "Made-up content", false], ["support", "Citations support answer", true],
+  ["recall", "Cites right provision", true], ["r10", "Right law in top 10", true]
+];
+// paired bootstrap tests that were actually run (difference A minus B in points, significant = 95% interval excludes 0)
+const TESTS = {
+  "B5|B4": { correct: [2.3, false], halluc: [0.5, false], support: [12.9, true], recall: [11.1, true] },
+  "B5|B3": { correct: [17.9, true], halluc: [-15.7, true], support: [19.5, true], recall: [7.2, true] },
+  "B4|B3": { correct: [15.6, true], halluc: [-16.2, true], support: [6.7, true], recall: [-3.9, true] },
+  "B5d|B4": { correct: [7.6, true], halluc: [-1.9, false], support: [16.2, true], recall: [17.0, true] },
+  "B5d|B5": { correct: [5.3, true], halluc: [-2.4, true], support: [3.3, true], recall: [5.9, true] }
+};
+const ABL = [["Meaning search only", 5.3], ["Practice data without the quality check", 3.0], ["Train the search model only", 1.2], ["Train the answer writer only", -2.2], ["Plain chunks instead of SAHI", -23.3]];
+
+// ===================== glossary =====================
 const G = {
   llm: ["Large language model (LLM)", "An AI system trained on huge amounts of text that writes fluent answers. ChatGPT is one example. It can sound sure of itself even when it is wrong.", ""],
-  rag: ["Retrieval-augmented generation (RAG)", "First search a collection of documents for passages that match the question, then let the AI write its answer from those passages. It is like an open-book exam instead of answering from memory.", ""],
+  rag: ["Retrieval-augmented generation (RAG)", "First search a collection of documents for passages that match the question, then let the AI write its answer from those passages. Like an open-book exam instead of answering from memory.", ""],
+  vanilla: ["Vanilla RAG", "The plain, standard form of RAG. The law is cut into equal pieces of text with no structure, and an off-the-shelf search model finds pieces that look similar to the question.", ""],
   retriever: ["Retriever (search model)", "The part of a RAG system that finds the passages most related to the question.", "Given a question about bail, it should bring up Section 497 CrPC."],
-  generator: ["Generator (answer writer)", "The AI model that reads the question and the passages found by the retriever and writes the final answer with citations.", ""],
-  sahi: ["SAHI", "Structure-Aware Hierarchical Indexing, the core idea of Legalyze 1.0. Each provision is stored with its full legal address, so the system can find and cite it exactly.", "Constitution of Pakistan, Part II, Chapter 1, Article 10A."],
+  generator: ["Generator (answer writer)", "The AI model that reads the question and the passages found by the retriever, and writes the final answer with citations.", ""],
+  sahi: ["SAHI", "Structure-Aware Hierarchical Indexing, the core idea of Legalyze 1.0. Each provision is stored as one piece with its full legal address, so the system can find and cite it exactly.", "Constitution of Pakistan, Part II, Chapter 1, Article 10A."],
+  chunks: ["Plain chunks", "Equal-sized pieces of text cut from the law without looking at where one section ends and the next begins. A chunk can hold half of one section and half of another, and it carries no legal address.", ""],
   breadcrumb: ["Breadcrumb (legal address)", "The path of a provision inside its law, from the Act down to the Section or Article. SAHI stores it with every provision.", ""],
-  bm25: ["BM25 (keyword search)", "A classic search method that ranks passages by how often the question's exact words appear in them. Good for section numbers and legal terms.", ""],
-  dense: ["Meaning search (dense search)", "Search that compares meanings instead of exact words. Text is turned into a list of numbers so that texts with similar meaning sit close together.", "\"Right to a fair trial\" can find Article 10A even if the words differ."],
-  embedding: ["Embedding", "The list of numbers that represents the meaning of a text. The search model bge-m3 turns each text into 1,024 numbers.", ""],
+  bm25: ["Keyword search (BM25)", "A classic search method that ranks passages by how often the question's exact words appear in them. Good for section numbers and legal terms.", ""],
+  dense: ["Meaning search (dense search)", "Search that compares meanings instead of exact words. Each text is turned into a list of numbers so that texts with similar meaning sit close together.", "\"Right to a fair trial\" can find Article 10A even when the words differ."],
   hybrid: ["Hybrid search", "Running keyword search and meaning search together and combining their results.", ""],
   rrf: ["RRF (Reciprocal Rank Fusion)", "A simple way to merge two ranked lists. A passage ranked highly by either search rises to the top of the combined list.", ""],
+  embedding: ["Embedding", "The list of numbers that represents the meaning of a text. The search model bge-m3 turns each text into 1,024 numbers.", ""],
   synthetic: ["Synthetic practice data", "Questions and answers written automatically by an AI from each provision. Because each question comes from one known provision, its correct answer and citation are known without any human labelling.", ""],
   finetune: ["Training (fine-tuning)", "Taking a model that already works in general and training it a little more on examples from one field, here Pakistani law, so it does that job better.", ""],
   qlora: ["QLoRA", "A cheap way to train a large model. The model is compressed to 4 bits and only small add-on layers are trained, here 40.4 million numbers, about 0.5% of the model.", ""],
@@ -286,152 +201,316 @@ const G = {
   hardneg: ["Hard negative", "A wrong passage that looks very similar to the right one, so it is hard to tell apart. Training on these teaches fine distinctions. We used 10 per question, up to 3 of them neighbouring provisions from the same chapter, which only SAHI can provide.", "For Article 10A, the neighbouring Articles 9 and 10."],
   judge: ["AI judge", "A second, independent AI model (Gemma-4-31B) that checks practice questions and grades answers against the correct provision and reference answer, scoring from 1 (wrong) to 5 (correct and complete).", ""],
   elo: ["Elo ranking", "The chess rating system. The AI judge compares candidate answers in pairs, and the answer with the highest rating is kept for training.", ""],
-  hallucination: ["Hallucination (made-up content)", "An answer that cites a provision that does not exist or claims something the evidence does not support.", ""],
+  hallucination: ["Made-up content (hallucination)", "An answer that cites a provision that does not exist or claims something the evidence does not support.", ""],
   correct: ["Legally correct", "The AI judge gives the answer 4 or 5 out of 5.", ""],
   support: ["Citation support", "The share of answers whose citations really support what the answer says.", ""],
-  citrecall: ["Citation recall", "How often the answer cites the correct provision.", ""],
-  recallk: ["Recall at 10 (R@10)", "How often the correct provision is among the top 10 search results. R@5 is the same for the top 5.", ""],
+  citrecall: ["Cites right provision (citation recall)", "How often the answer cites the correct provision.", ""],
+  recallk: ["Right law in top 10 (R@10)", "How often the correct provision is among the top 10 search results. R@5 is the same for the top 5.", ""],
   mrr: ["MRR and nDCG", "Search scores that also reward putting the correct provision near the very top of the list, not just somewhere in it.", ""],
   baseline: ["Baseline", "A simpler system used for comparison, to show how much a new idea actually adds.", ""],
   ablation: ["Ablation", "Removing or changing one part of a system at a time to see how much that part contributes.", ""],
   seed: ["Seed (training run)", "A starting number that controls the randomness of training. Training with several seeds shows whether results are stable or just luck.", ""],
-  significant: ["Statistically significant", "A difference that is very unlikely to be due to chance. We tested every comparison with paired bootstrap tests.", ""],
+  significant: ["Statistically significant", "A difference that is very unlikely to be due to chance. We tested comparisons with paired bootstrap tests.", ""],
   pvalue: ["p-value", "The chance of seeing a difference this large if the two systems were really equal. Below 0.05 is usually called significant.", ""],
   bootstrap: ["Bootstrap", "A way to measure uncertainty by re-sampling the test questions many times. It gives the 95% confidence intervals for every number.", ""],
   frozen: ["Frozen test set", "The test questions were fixed and fingerprinted (SHA-256) before any training, so nothing could be tuned to them.", ""],
-  paklawbench: ["PakLawBench", "The test set we built: questions written from provisions the models never saw in training. Part 1 uses its 778 English questions.", ""],
+  paklawbench: ["PakLawBench", "The test set we built, made of questions written from provisions the models never saw in training. Part 1 uses its 778 English questions.", ""],
   split: ["Split by provision", "The law was divided into training, development and test parts by provision, not by question, so no test provision was ever seen in training (1,346 training, 194 development, 384 test units).", ""]
 };
-const pop = document.getElementById("pop");
-let popFor = null;
-function showPop(btn) {
-  const g = G[btn.dataset.g]; if (!g) return;
-  pop.innerHTML = ""; const b = document.createElement("b"); b.textContent = g[0]; pop.appendChild(b);
-  pop.appendChild(document.createTextNode(g[1] + (g[2] ? " Example. " + g[2] : "")));
-  pop.hidden = false;
-  const r = btn.getBoundingClientRect(), w = pop.offsetWidth;
-  pop.style.left = Math.max(12, Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - w - 12)) + "px";
-  pop.style.top = (window.scrollY + r.bottom + 8) + "px";
-  popFor = btn;
-}
-document.addEventListener("click", (e) => {
-  const t = e.target.closest(".t");
-  if (t) { if (popFor === t && !pop.hidden) { pop.hidden = true; popFor = null; } else showPop(t); return; }
-  if (!e.target.closest("#pop")) { pop.hidden = true; popFor = null; }
-});
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") { pop.hidden = true; popFor = null; } });
-
-// glossary
-const gloss = document.getElementById("gloss");
-function drawGloss(q) {
-  gloss.innerHTML = "";
-  q = (q || "").toLowerCase();
-  Object.values(G).filter((g) => !q || (g[0] + " " + g[1]).toLowerCase().includes(q)).forEach((g) => {
-    const c = document.createElement("div"); c.className = "gcard";
-    const b = document.createElement("b"); b.textContent = g[0]; c.appendChild(b);
-    const p = document.createElement("p"); p.textContent = g[1]; c.appendChild(p);
-    if (g[2]) { const e = document.createElement("p"); e.className = "eg"; e.textContent = "Example. " + g[2]; c.appendChild(e); }
-    gloss.appendChild(c);
-  });
-  if (!gloss.children.length) { const p = document.createElement("p"); p.className = "note"; p.textContent = "No term matches that search."; gloss.appendChild(p); }
-}
-document.getElementById("gsearch").addEventListener("input", (e) => drawGloss(e.target.value));
-drawGloss("");
-
-// method stepper
 const T = (k, w) => '<button class="t" data-g="' + k + '">' + w + "</button>";
-const STEPS = [
-  ["Collect the law", "We collected the Constitution of Pakistan, the Pakistan Penal Code, the Code of Criminal Procedure and the Qanun-e-Shahadat Order, plus Supreme Court judgments from the official Case Law Updates.",
-   "This is the evidence every answer must come from.", ["1,488 provisions", "266 Constitution articles", "577 PPC sections", "479 CrPC sections", "166 QSO articles", "436 judgments"]],
-  ["Organise it with SAHI", "Every provision is stored with its " + T("breadcrumb", "legal address") + ". For comparison we also cut the same text into plain chunks of fixed size, which is how ordinary RAG works. The law was then " + T("split", "split by provision") + " into training, development and test parts.",
-   "So the search can find and cite exact provisions, and so no test provision is ever seen in training.", ["5,968 SAHI passages", "5,092 plain chunks", "1,346 training units", "194 development units", "384 test units"]],
-  ["Write practice questions", "A writer model, Qwen2.5-VL-7B, read one training provision at a time and wrote three questions with answers and a supporting quotation. Question types were concept, scenario, lookup and court holding. These are " + T("synthetic", "synthetic practice questions") + ".",
-   "Training needs many examples, and Pakistan has no legal training dataset. Each question's correct answer is known automatically.", ["3,963 candidate questions"]],
-  ["Check their quality", "Simple rules checked that the quotation really comes from the provision, that only the right provision is cited, and that the question does not give the answer away. An independent " + T("judge", "AI judge") + " then confirmed that the provision answers the question. Following Ren et al., three candidate answers per question were compared in pairs and ranked with " + T("elo", "Elo") + ".",
-   "Bad practice questions would teach the models wrong things.", ["2,714 questions kept", "15,520 pairwise comparisons"]],
-  ["Train the search model", "The " + T("retriever", "search model") + " bge-m3 was " + T("finetune", "trained") + " to rank the correct provision first, against 10 " + T("hardneg", "hard negatives") + " per question, up to 3 of them neighbouring provisions from the same chapter. Settings: " + T("lr", "learning rate") + " 0.00001, 2 " + T("epoch", "epochs") + ", three " + T("seed", "seeds") + ".",
-   "Better search means the answer writer receives the right law.", ["568M parameters", "about 50 to 55 min per run", "3 runs"]],
-  ["Train the answer writer", "The " + T("generator", "answer writer") + " Qwen2.5-VL-7B was trained with " + T("qlora", "QLoRA") + " (" + T("rank", "rank") + " 16, learning rate 0.0002, 2 epochs) to write the checked answer with its citation from the question and the top five passages. The training set had 7,706 examples, the 2,714 English questions plus their Urdu and Roman Urdu versions.",
-   "So the model learns to answer from evidence and cite it properly.", ["40.4M trainable numbers", "about 0.5% of the model", "about 5 hours per run"]],
-  ["Test on PakLawBench", "Test questions were made the same way, but only from the 384 test provisions, and " + T("frozen", "frozen") + " before training. A citation checker flags citations that do not exist, and the AI judge scores every answer from 1 to 5 against the correct provision and reference answer.",
-   "A fair, automatic test on law the models never saw.", ["778 English test questions", "graded automatically", "95% confidence intervals"]]
-];
-const stepsEl = document.getElementById("steps"), panel = document.getElementById("panel");
-STEPS.forEach((s, i) => {
-  const b = document.createElement("button");
-  b.setAttribute("role", "tab"); b.id = "step-" + i;
-  b.innerHTML = '<span class="n">' + (i + 1) + "</span>" + s[0];
-  b.addEventListener("click", () => showStep(i));
-  stepsEl.appendChild(b);
-});
-function showStep(i) {
-  [...stepsEl.children].forEach((b, j) => b.setAttribute("aria-selected", String(i === j)));
-  const s = STEPS[i];
-  panel.innerHTML = "<h3>Step " + (i + 1) + ". " + s[0] + "</h3><p>" + s[1] + "</p><p><strong>Why.</strong> " + s[2] + '</p><div class="facts">' +
-    s[3].map((f) => '<span class="fact">' + f + "</span>").join("") + "</div>";
-}
-showStep(0);
 
-// results
-const SYS = [
-  { id: "B1", name: "B1 LLM alone", c: "--b1", v: { correct: 1.0, halluc: 99.2, support: 0.9, recall: 32.8, r10: null } },
-  { id: "B2", name: "B2 Vanilla RAG", c: "--b2", v: { correct: 50.8, halluc: 22.2, support: 62.0, recall: 67.5, r10: 80.7 } },
-  { id: "B3", name: "B3 Ren-style", c: "--b3", v: { correct: 56.8, halluc: 26.9, support: 68.8, recall: 74.3, r10: 93.8 } },
-  { id: "B4", name: "B4 Legalyze 1.0", c: "--b4", v: { correct: 72.4, halluc: 10.7, support: 75.4, recall: 70.4, r10: 88.0 } },
-  { id: "B5", name: "B5 Legalyze 2.0", c: "--b5", v: { correct: 74.7, halluc: 11.2, support: 88.3, recall: 81.5, r10: 91.4 } },
-  { id: "B5d", name: "Legalyze 2.0, meaning search only", c: "--b6", v: { correct: 79.9, halluc: 8.7, support: 91.6, recall: 87.4, r10: 97.2 } }
+// ===================== methodology diagram =====================
+function box(x, y, w, h, title, sub, kind) {
+  const stroke = kind === "train" ? "var(--accent)" : kind === "test" ? "var(--muted)" : "var(--ink)";
+  return '<g><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="4" fill="var(--paper)" stroke="' + stroke + '" stroke-width="' + (kind === "train" ? 2 : 1.4) + '"/>' +
+    '<text x="' + (x + w / 2) + '" y="' + (y + 32) + '" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-weight="600" font-size="19" fill="var(--ink)">' + title + "</text>" +
+    '<text x="' + (x + w / 2) + '" y="' + (y + 54) + '" text-anchor="middle" font-family="Source Serif 4, Georgia, serif" font-size="13.5" fill="var(--muted)">' + sub + "</text></g>";
+}
+const arrow = (d, dash, col) => '<path d="' + d + '" fill="none" stroke="' + (col || "var(--ink)") + '" stroke-width="1.6"' + (dash ? ' stroke-dasharray="6 5"' : "") + ' marker-end="url(#' + (col ? "ma" : "mk") + ')"/>';
+const DIAGRAM = '<svg viewBox="0 0 900 480" role="img" aria-label="Methodology of Legalyze 2.0, Part 1">' +
+  '<defs><marker id="mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>' +
+  '<marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>' +
+  '<rect x="8" y="10" width="884" height="132" rx="6" fill="var(--soft)"/><rect x="8" y="196" width="884" height="132" rx="6" fill="var(--soft)"/><rect x="8" y="370" width="884" height="104" rx="6" fill="var(--soft)"/>' +
+  '<text x="22" y="30" font-family="Inter, sans-serif" font-size="11" font-weight="600" letter-spacing="1.4" fill="var(--muted)">1. BUILD ONCE</text>' +
+  '<text x="22" y="216" font-family="Inter, sans-serif" font-size="11" font-weight="600" letter-spacing="1.4" fill="var(--muted)">2. ANSWER EVERY QUESTION</text>' +
+  '<text x="22" y="390" font-family="Inter, sans-serif" font-size="11" font-weight="600" letter-spacing="1.4" fill="var(--muted)">3. TEST</text>' +
+  box(25, 42, 190, 82, "Pakistani law", "4 statutes, 436 judgments") + box(245, 42, 190, 82, "SAHI index", "provision + legal address") +
+  box(465, 42, 190, 82, "Practice questions", "3,963 written, 2,714 kept", "train") + box(685, 42, 190, 82, "Train two models", "search + answer writer", "train") +
+  arrow("M215 83H241") + arrow("M435 83H461") + arrow("M655 83H681", false, "var(--accent)") +
+  box(25, 228, 190, 82, "A question", "in plain English") + box(245, 228, 190, 82, "Hybrid search", "keyword + meaning") +
+  box(465, 228, 190, 82, "Answer writer", "trained, reads top 5", "train") + box(685, 228, 190, 82, "Cited answer", "e.g. Section 497 CrPC") +
+  arrow("M215 269H241") + arrow("M435 269H461") + arrow("M655 269H681") +
+  arrow("M300 124V224") + '<text x="308" y="178" font-family="Source Serif 4, serif" font-style="italic" font-size="13.5" fill="var(--ink)">searched</text>' +
+  '<path d="M780 124V170H400" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="6 5"/>' + arrow("M400 170V224", true, "var(--accent)") + arrow("M560 170V224", true, "var(--accent)") +
+  '<text x="590" y="163" font-family="Source Serif 4, serif" font-style="italic" font-size="13.5" fill="var(--accent)">trained models used here</text>' +
+  box(25, 396, 190, 68, "PakLawBench", "778 unseen questions", "test") + box(465, 396, 190, 68, "Automatic grading", "citation check + AI judge", "test") +
+  box(685, 396, 190, 68, "Measured results", "correct, made-up, citations", "test") +
+  arrow("M120 396V314", false) + '<text x="128" y="362" font-family="Source Serif 4, serif" font-style="italic" font-size="13.5" fill="var(--ink)">questions in</text>' +
+  '<path d="M780 310V350H560" fill="none" stroke="var(--ink)" stroke-width="1.6"/>' + arrow("M560 350V392") + arrow("M655 430H681") +
+  "</svg>";
+
+// ===================== cards =====================
+const CARDS = [
+  { g: "Introduction", id: "overview", title: "The project in one minute", html: () =>
+    '<p class="lead">An ' + T("llm", "AI chatbot") + ' can answer a legal question in fluent English and still be wrong, or cite a section of law that does not exist. Legalyze is a system for Pakistani law that tries to fix this.</p>' +
+    '<p>Legalyze 1.0, my published paper, made the AI <em>find</em> the right law before answering, by storing every provision with its full legal address (' + T("sahi", "SAHI") + '). Ren et al. (2026), the base paper, made the AI <em>learn</em> the law by training it on ' + T("synthetic", "practice questions written automatically") + ' from the law. Legalyze 2.0 does both and measures which part matters most.</p>' +
+    '<div class="tiles"><div class="tile"><div class="big">+15.6</div><div class="lab">points more correct for organising the law than for training alone</div></div>' +
+    '<div class="tile"><div class="big">88.3%</div><div class="lab">of Legalyze 2.0 citations support the answer, against 75.4% for Legalyze 1.0</div></div>' +
+    '<div class="tile"><div class="big">79.9%</div><div class="lab">legally correct answers in the best setting, against 1.0% for the AI alone</div></div></div>' +
+    '<p class="note">Part 1 is my thesis and a complete piece of research on its own. Parts 2 and 3 build on it later.</p>' },
+  { g: "Introduction", id: "parts", title: "Legalyze 2.0 in three parts", html: () =>
+    '<div class="grid2">' +
+    '<div class="part main"><span class="num">PART 1</span><span class="badge done">Complete, my MS thesis</span><h3>Structure, training, or both?</h3><p>For English questions on Pakistani law, which gives more reliable, better cited answers: organising the law, training the AI, or both together?</p><p class="note">All experiments finished and measured.</p></div>' +
+    '<div class="part"><span class="num">PART 2</span><span class="badge later">Future research</span><h3>Urdu and Roman Urdu</h3><p>Can training on translated practice questions give Urdu and Roman Urdu users answers as reliable as English users get?</p><p class="note">Early results exist (+11.6 points in Urdu, +24.2 in Roman Urdu over Legalyze 1.0). Planned: native-speaker check of translations, real user questions, Roman Urdu spelling study.</p></div>' +
+    '<div class="part"><span class="num">PART 3</span><span class="badge later">Future research</span><h3>Can AI judges be trusted?</h3><p>Can an AI judge be trusted to choose training data and to grade legal answers in place of lawyers?</p><p class="note">Early findings exist (grader checks 98%, 100%, 99%, and the judge prefers longer answers). Planned: comparison with lawyers’ grades, a length-corrected judge.</p></div>' +
+    "</div>" },
+  { g: "Introduction", id: "problem", title: "The problem and the research question", html: () =>
+    "<p>Public chatbots state false legal facts in more than half of their answers, and even commercial legal tools that search the law still make things up. In our own test, a 7-billion-parameter model answering Pakistani legal questions from memory was correct in only 1 out of 100 cases.</p>" +
+    "<p>Two fixes exist and had never been compared on the same law. One gives the AI the right evidence by " + T("rag", "searching the law before answering") + " with the law's structure kept intact. The other " + T("finetune", "trains") + " the search model and the answer writer on practice questions.</p>" +
+    '<div class="box rq"><h3>Research question of Part 1</h3><p style="margin-bottom:8px">For English questions on Pakistani statutes and Supreme Court judgments, does joining structure-aware search with training on automatically written practice questions give more reliable, better cited answers than structure alone or training alone?</p>' +
+    '<ul class="clean" style="margin:0"><li><strong>RQ1.1</strong> Which matters more, organising the law or training the AI?</li><li><strong>RQ1.2</strong> What should be trained, the ' + T("retriever", "search model") + ", the " + T("generator", "answer writer") + ', or both?</li><li><strong>RQ1.3</strong> How many practice questions are needed?</li></ul></div>' },
+  { g: "Method", id: "diagram", title: "Methodology at a glance", html: () =>
+    '<div class="diagram">' + DIAGRAM + "</div>" +
+    '<p class="note" style="margin-top:10px">Black outlines are the Legalyze 1.0 pipeline (structure). Red outlines are the training idea taken from Ren et al., the new part. The bottom lane is the automatic test. The dashed red line shows the two trained models being plugged into the answer pipeline.</p>' },
+  { g: "Method", id: "steps", title: "The method in seven steps", html: () =>
+    '<div class="steps" role="tablist" id="steps"></div><div class="panel" role="tabpanel" id="panel"></div>' +
+    '<p class="note" style="margin-top:10px">Everything ran on one NVIDIA L40S graphics card (46 GB) on the cluster, with open models only, at no cost.</p>', init: initSteps },
+  { g: "Results", id: "systems", title: "The six systems, and how they differ", html: () =>
+    "<p>All six start from the same answer model, Qwen2.5-VL-7B. The five that search give it the top five passages they find, so only the features in this table differ.</p>" +
+    '<div class="tw"><table><thead><tr><th>System</th><th class="c">Searches the law</th><th class="c">Keeps legal structure</th><th class="c">Keyword search</th><th class="c">Meaning search</th><th class="c">Search model trained</th><th class="c">Answer writer trained</th></tr></thead><tbody>' +
+    [["B1 LLM alone", 0, 0, 0, 0, 0, 0], ["B2 Vanilla RAG", 1, 0, 0, 1, 0, 0], ["B3 Ren-style", 1, 0, 0, 1, 1, 1], ["B4 Legalyze 1.0", 1, 1, 1, 1, 0, 0], ["B5 Legalyze 2.0", 1, 1, 1, 1, 1, 1], ["B5, meaning search only", 1, 1, 0, 1, 1, 1]]
+      .map((r) => '<tr class="' + (r[0].startsWith("B5") ? "ours" : "") + '"><td>' + r[0] + "</td>" + r.slice(1).map((x) => '<td class="c">' + (x ? '<span class="y">Yes</span>' : '<span class="x">No</span>') + "</td>").join("") + "</tr>").join("") +
+    "</tbody></table></div>" +
+    '<div class="chips" id="syschips"></div><div class="box" id="sysdesc"></div>', init: initSystems },
+  { g: "Results", id: "main", title: "Main results on 778 unseen English questions", html: () =>
+    '<div class="chips" id="mchips"></div><div class="chart"><svg id="chart" viewBox="0 0 760 296" role="img" aria-label="Results chart"></svg></div><div class="reading" id="reading"></div>' +
+    '<div class="tw"><table><thead><tr><th>System</th><th class="num">Legally correct</th><th class="num">Made-up content</th><th class="num">Citations support</th><th class="num">Cites right provision</th><th class="num">Right law in top 10</th></tr></thead><tbody>' +
+    SYS.map((s) => '<tr class="' + (s.id.startsWith("B5") ? "ours" : "") + '"><td><span class="sw" style="background:var(' + s.col + ')"></span>' + s.name + "</td>" + MET.map((m) => '<td class="num">' + (s.v[m[0]] == null ? "no search" : s.v[m[0]].toFixed(1) + "%") + "</td>").join("") + "</tr>").join("") +
+    "</tbody></table></div>", init: () => drawMain("correct") },
+  { g: "Results", id: "ladder", title: "What each change does", html: () =>
+    "<p>Reading the systems in order shows the effect of each single change. Differences are in percentage points. A tick marks a difference that was tested and found " + T("significant", "statistically significant") + ".</p>" +
+    '<div class="ladder">' + [
+      ["B1 to B2", "add search over plain chunks", "Giving the AI the law to read, even as " + T("chunks", "plain chunks") + " found by an untrained " + T("dense", "meaning search") + ", is the single biggest step. The AI stops answering from memory.", [["Correct", 49.8, 1, null], ["Made-up", -77.0, 0, null]]],
+      ["B2 to B3", "train on plain chunks", "Training the search model and answer writer on practice questions (the base paper's method) helps a little, but made-up content rises because plain chunks carry no legal address to cite.", [["Correct", 6.0, 1, null], ["Made-up", 4.7, 0, null], ["Citations support", 6.8, 1, null]]],
+      ["B3 to B4", "use the law's structure instead of training", "Replacing plain chunks with SAHI provisions and hybrid search, with nothing trained, beats training alone clearly. Ren-style still cites the exact right provision a little more often.", [["Correct", 15.6, 1, true], ["Made-up", -16.2, 0, true], ["Citations support", 6.7, 1, true], ["Cites right provision", -3.9, 1, true]]],
+      ["B4 to B5", "add training on top of structure", "Training on top of SAHI mainly improves citations. The gain in correctness is small and not significant.", [["Correct", 2.3, 1, false], ["Citations support", 12.9, 1, true], ["Cites right provision", 11.1, 1, true], ["Made-up", 0.5, 0, false]]],
+      ["B5 to best", "use the trained meaning search alone", "Dropping keyword search and relying on the trained meaning search gives the best system on every measure.", [["Correct", 5.3, 1, true], ["Made-up", -2.4, 0, true], ["Citations support", 3.3, 1, true], ["Cites right provision", 5.9, 1, true]]]
+    ].map(([a, b, txt, ds]) => '<div class="rung"><div class="from">' + a + "<span>" + b + "</span></div><div><p>" + txt + '</p><div class="delta">' +
+      ds.map(([lab, d, higherBetter, sig]) => { const good = higherBetter ? d > 0 : d < 0;
+        return '<span class="d ' + (good ? "good" : "bad") + '">' + lab + " " + (d > 0 ? "+" : "") + d.toFixed(1) + (sig === true ? " ✓" : sig === false ? " (not significant)" : "") + "</span>"; }).join("") +
+      "</div></div></div>").join("") + "</div>" +
+    '<p class="note" style="margin-top:10px">Steps B1 to B2 and B2 to B3 were not tested statistically, so they carry no tick. The other differences come from paired bootstrap tests with 95% confidence intervals.</p>' },
+  { g: "Results", id: "compare", title: "Compare any two systems", html: () =>
+    '<div class="pick"><select id="ca" aria-label="First system"></select><span>against</span><select id="cb" aria-label="Second system"></select></div>' +
+    '<div class="tw"><table><thead><tr><th>Measure</th><th class="num" id="cha"></th><th class="num" id="chb"></th><th class="num">Difference</th><th>Tested</th></tr></thead><tbody id="ctbody"></tbody></table></div><div class="reading" id="creading"></div>', init: initCompare },
+  { g: "Results", id: "search", title: "How well each system finds the right law", html: () =>
+    "<p>Before an answer can be right, the search must bring up the right provision. These scores look only at the search step.</p>" +
+    '<div class="tw"><table><thead><tr><th>System</th><th class="num">R@5</th><th class="num">R@10</th><th class="num">nDCG@10</th><th class="num">MRR</th></tr></thead><tbody>' +
+    [["B2 Vanilla RAG", 0.744, 0.807, 0.551, 0.593], ["B3 Ren-style", 0.905, 0.938, 0.723, 0.777], ["B4 Legalyze 1.0", 0.834, 0.880, 0.730, 0.733], ["B5 Legalyze 2.0", 0.869, 0.914, 0.775, 0.781], ["B5, meaning search only", 0.945, 0.972, 0.850, 0.865]]
+      .map((r) => '<tr class="' + (r[0].startsWith("B5") ? "ours" : "") + '"><td>' + r[0] + "</td>" + r.slice(1).map((x) => '<td class="num">' + x.toFixed(3) + "</td>").join("") + "</tr>").join("") +
+    "</tbody></table></div>" +
+    '<ul class="clean"><li>' + T("recallk", "R@5 and R@10") + " show how often the right provision is in the top 5 or 10 results. " + T("mrr", "nDCG and MRR") + " also reward putting it at the very top.</li>" +
+    "<li>Training the search model helps a lot. Ren-style finds the right text more often than Legalyze 1.0 (0.938 against 0.880 in the top 10), but its chunks carry no legal address, so its answers are less often correct.</li>" +
+    "<li>With trained meaning search alone, searching SAHI provisions beats searching plain chunks (0.945 against 0.905 in the top 5), and Legalyze 2.0 with meaning search only is the best at 0.972 in the top 10.</li>" +
+    "<li>Results for Ren-style and Legalyze 2.0 are averaged over three training runs. No score moved by more than 0.011 between runs.</li></ul>" },
+  { g: "Results", id: "parts-add", title: "What each part of Legalyze 2.0 adds", html: () =>
+    "<p>An " + T("ablation", "ablation") + " changes one part of the full system at a time and measures the change in legally correct answers (74.7% for the full system).</p>" +
+    '<div class="chart"><svg id="abl" viewBox="0 0 760 240" role="img" aria-label="What each part adds"></svg></div>' +
+    '<h3>How many practice questions are needed?</h3><div class="tw"><table><thead><tr><th>Practice examples used for training</th><th class="num">Legally correct</th></tr></thead><tbody><tr><td>944</td><td class="num">73.0%</td></tr><tr><td>4,718</td><td class="num">73.7%</td></tr><tr class="ours"><td>7,706 (all)</td><td class="num">74.7%</td></tr></tbody></table></div>' +
+    '<p class="note">The 1.7-point difference between 944 and 7,706 examples is not significant, so about one thousand good examples give most of the benefit.</p>', init: drawAbl },
+  { g: "Results", id: "grader", title: "Can the automatic grader be trusted?", html: () =>
+    "<p>Every answer was graded by an " + T("judge", "AI judge") + " that sees the correct provision and a reference answer. Before relying on it, we tested it on 200 questions whose answers we already knew.</p>" +
+    '<div class="tiles"><div class="tile"><div class="big">98%</div><div class="lab">of correct answers were accepted as correct</div></div><div class="tile"><div class="big">100%</div><div class="lab">of answers we deliberately turned false were caught</div></div><div class="tile"><div class="big">99%</div><div class="lab">of answers taken from a different question were caught</div></div></div>' +
+    '<p>A separate checker also looks up every cited provision in the corpus and flags citations that do not exist. Comparing the AI judge with lawyers’ grades is planned for Part 3.</p>' },
+  { g: "Conclusion", id: "answers", title: "Answers to the research questions", html: () =>
+    '<details open><summary>RQ1.1 Which matters more, organising the law or training the AI?</summary><div><p><strong>Organising the law.</strong> Legalyze 1.0 with nothing trained is correct in 72.4% of answers against 56.8% for Ren-style training, and makes things up less than half as often (10.7% against 26.9%). Both differences are significant. Removing SAHI from Legalyze 2.0 costs 23.3 points.</p></div></details>' +
+    '<details><summary>RQ1.2 What should be trained?</summary><div><p>Training the <strong>search model</strong> raises correctness (75.8%, a significant 3.5 points above Legalyze 1.0). Training the <strong>answer writer</strong> mainly improves citations (support rises from 75.4% to 87.4%, correctness stays at 72.5%). Training both and using meaning search alone gives the best system, 79.9% correct.</p></div></details>' +
+    '<details><summary>RQ1.3 How many practice questions are needed?</summary><div><p>About <strong>one thousand</strong> good examples give most of the benefit (73.0% with 944 against 74.7% with 7,706, not significant).</p></div></details>' +
+    '<details><summary>Main question. Is joining both better than either alone?</summary><div><p><strong>Yes against training alone, and yes for citations against structure alone.</strong> Legalyze 2.0 is 17.9 points more often correct than Ren-style training and makes things up 15.7 points less often. Compared with Legalyze 1.0, its citations support the answer 12.9 points more often and cite the right provision 11.1 points more often, both significant. Its correctness gain with hybrid search (+2.3) is not significant, but with meaning search alone it is a significant +7.6.</p></div></details>' },
+  { g: "Conclusion", id: "limits", title: "Honest limits and status", html: () =>
+    '<ul class="clean"><li>With hybrid search, the gain in correctness over Legalyze 1.0 (74.7% against 72.4%) is not significant (' + T("pvalue", "p") + " about 0.06). The clear gains are in citations.</li>" +
+    "<li>The best setting, meaning search alone, was found on the test questions, so it should be confirmed on the 194 development provisions.</li>" +
+    "<li>Grading is automatic. The judge passed its automatic checks, but no lawyer has graded these answers yet (Part 3).</li>" +
+    "<li>Test questions were written automatically from the law, not asked by real people.</li>" +
+    "<li>Each answer writer was trained once. The search models were trained three times.</li>" +
+    "<li>The trained models learned from 7,706 examples, the 2,714 English questions plus their Urdu and Roman Urdu versions. Part 1 reports only English results.</li></ul>" +
+    '<div class="box"><h3>Status</h3><p style="margin:0">All Part 1 experiments are finished and every number in this brief is measured. A full journal manuscript has been prepared for Expert Systems (Wiley). The remaining thesis work is writing the chapters.</p></div>' },
+  { g: "Reference", id: "terms", title: "Key terms in plain words", html: () =>
+    '<input class="gsearch" id="gsearch" type="search" placeholder="Search terms, for example retriever or hard negative" aria-label="Search terms"><div class="gloss" id="gloss"></div>', init: initGloss }
 ];
-const MET = [
-  ["correct", "Legally correct", "Share of answers the judge scores 4 or 5 out of 5. Higher is better."],
-  ["halluc", "Made-up content", "Share of answers with a non-existent citation or an unsupported claim. Lower is better."],
-  ["support", "Citations support answer", "Share of answers whose citations really support what they say. Higher is better."],
-  ["recall", "Cites right provision", "How often the answer cites the correct provision. Higher is better."],
-  ["r10", "Right law in top 10", "How often search puts the correct provision in its top 10 results. Higher is better. B1 does no search."]
-];
+
+// ===================== card helpers =====================
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const mb = document.getElementById("mbtns"), svg = document.getElementById("chart"), cap = document.getElementById("cap");
 const NS = "http://www.w3.org/2000/svg";
 function el(tag, at, text) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; return e; }
-function drawChart(key) {
-  [...mb.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === key)));
-  svg.innerHTML = "";
-  const left = 250, w = 440, top = 10, row = 46;
-  [0, 25, 50, 75, 100].forEach((x) => {
-    const X = left + w * x / 100;
-    svg.appendChild(el("line", { x1: X, x2: X, y1: top - 4, y2: top + row * SYS.length, stroke: css("--rule"), "stroke-width": 1 }));
-    svg.appendChild(el("text", { x: X, y: top + row * SYS.length + 16, "text-anchor": "middle", "font-size": 12, fill: css("--muted"), "font-family": "Inter, sans-serif" }, x + "%"));
-  });
-  SYS.forEach((s, i) => {
-    const y = top + i * row, v = s.v[key];
-    svg.appendChild(el("text", { x: left - 12, y: y + 24, "text-anchor": "end", "font-size": 15, fill: css("--ink"), "font-family": "Source Serif 4, serif", "font-weight": s.id.startsWith("B5") ? 600 : 400 }, s.name));
-    if (v == null) { svg.appendChild(el("text", { x: left + 6, y: y + 24, "font-size": 13, fill: css("--muted"), "font-family": "Inter, sans-serif" }, "no search")); return; }
-    svg.appendChild(el("rect", { x: left, y: y + 8, width: Math.max(2, w * v / 100), height: 24, fill: css(s.c), rx: 1 }));
-    svg.appendChild(el("text", { x: left + w * v / 100 + 8, y: y + 25, "font-size": 14, fill: css("--ink"), "font-family": "Inter, sans-serif", "font-weight": 600 }, v.toFixed(1) + "%"));
-  });
-  cap.textContent = MET.find((m) => m[0] === key)[2];
+
+const STEPS = [
+  ["Collect the law", "We collected the Constitution of Pakistan, the Pakistan Penal Code, the Code of Criminal Procedure and the Qanun-e-Shahadat Order, plus Supreme Court judgments from the official Case Law Updates.", "This is the evidence every answer must come from.", ["1,488 provisions", "266 Constitution articles", "577 PPC sections", "479 CrPC sections", "166 QSO articles", "436 judgments"]],
+  ["Organise it with SAHI", "Every provision is stored with its " + T("breadcrumb", "legal address") + ". For comparison we also cut the same text into " + T("chunks", "plain chunks") + ". The law was then " + T("split", "split by provision") + " into training, development and test parts.", "So search can find and cite exact provisions, and no test provision is ever seen in training.", ["5,968 SAHI passages", "5,092 plain chunks", "1,346 training units", "194 development units", "384 test units"]],
+  ["Write practice questions", "A writer model, Qwen2.5-VL-7B, read one training provision at a time and wrote three questions with answers and a supporting quotation, of four types: concept, scenario, lookup and court holding. These are " + T("synthetic", "synthetic practice questions") + ".", "Training needs many examples, and Pakistan has no legal training dataset. Each question's correct answer is known automatically.", ["3,963 candidate questions"]],
+  ["Check their quality", "Rules checked that the quotation comes from the provision, that only the right provision is cited, and that the question does not give the answer away. An independent " + T("judge", "AI judge") + " confirmed that the provision answers the question. Following Ren et al., three candidate answers per question were compared in pairs and ranked with " + T("elo", "Elo") + ".", "Bad practice questions would teach the models wrong things.", ["2,714 questions kept", "15,520 pairwise comparisons"]],
+  ["Train the search model", "The " + T("retriever", "search model") + " bge-m3 was " + T("finetune", "trained") + " to rank the correct provision first, against 10 " + T("hardneg", "hard negatives") + " per question, up to 3 of them neighbouring provisions from the same chapter. " + T("lr", "Learning rate") + " 0.00001, 2 " + T("epoch", "epochs") + ", three " + T("seed", "seeds") + ".", "Better search means the answer writer receives the right law.", ["568M parameters", "50 to 55 min per run", "3 runs"]],
+  ["Train the answer writer", "The " + T("generator", "answer writer") + " Qwen2.5-VL-7B was trained with " + T("qlora", "QLoRA") + " (" + T("rank", "rank") + " 16, learning rate 0.0002, 2 epochs) to write the checked answer with its citation from the question and the top five passages. The training set had 7,706 examples, the 2,714 English questions plus their Urdu and Roman Urdu versions.", "So the model learns to answer from evidence and cite it properly.", ["40.4M trainable numbers", "about 0.5% of the model", "about 5 hours per run"]],
+  ["Test on PakLawBench", "Test questions were made the same way, but only from the 384 test provisions, and " + T("frozen", "frozen") + " before training. A citation checker flags citations that do not exist, and the AI judge scores every answer from 1 to 5 against the correct provision and reference answer.", "A fair, automatic test on law the models never saw.", ["778 English test questions", "graded automatically", "95% confidence intervals"]]
+];
+function initSteps() {
+  const s = document.getElementById("steps");
+  STEPS.forEach((st, i) => { const b = document.createElement("button"); b.setAttribute("role", "tab"); b.innerHTML = '<span class="n">' + (i + 1) + "</span>" + st[0]; b.addEventListener("click", () => step(i)); s.appendChild(b); });
+  step(0);
 }
-MET.forEach((m) => { const b = document.createElement("button"); b.dataset.k = m[0]; b.textContent = m[1]; b.addEventListener("click", () => drawChart(m[0])); mb.appendChild(b); });
-drawChart("correct");
-const fmt = (x) => (x == null ? "no search" : x.toFixed(1) + "%");
-document.getElementById("rtable").innerHTML = SYS.map((s) => '<tr class="' + (s.id.startsWith("B5") ? "ours" : "") + '"><td>' + s.name + "</td>" +
-  ["correct", "halluc", "support", "recall", "r10"].map((k) => '<td class="num">' + fmt(s.v[k]) + "</td>").join("") + "</tr>").join("");
+function step(i) {
+  [...document.getElementById("steps").children].forEach((b, j) => b.setAttribute("aria-selected", String(i === j)));
+  const s = STEPS[i];
+  document.getElementById("panel").innerHTML = "<h3>Step " + (i + 1) + ". " + s[0] + "</h3><p>" + s[1] + "</p><p><strong>Why.</strong> " + s[2] + '</p><div class="facts">' + s[3].map((f) => '<span class="fact">' + f + "</span>").join("") + "</div>";
+}
 
-// ablation
-const ABL = [["Meaning search only", 5.3], ["Practice data without the quality check", 3.0], ["Train the search model only", 1.2], ["Train the answer writer only", -2.2], ["Plain chunks instead of SAHI", -23.3]];
-(function () {
-  const a = document.getElementById("abl"), left = 330, zero = 610, scale = 11, top = 12, row = 44;
+const SYSDESC = {
+  B1: ["B1 LLM alone", "The answer model answers from memory. It is given no law and does no search.", "Shows what a general AI knows about Pakistani law on its own. It was correct in 1.0% of answers and made something up in 99.2%."],
+  B2: ["B2 Vanilla RAG", "The law is cut into " + T("chunks", "plain chunks") + " of equal size. An off-the-shelf " + T("dense", "meaning search") + " finds the five chunks most similar to the question, and the untrained answer model writes from them. This is how most RAG systems work.", "Simply letting the AI read the law lifts correctness from 1.0% to 50.8%."],
+  B3: ["B3 Ren-style", "The method of the base paper. Same plain chunks as B2, but the search model and the answer writer are both trained on our practice questions.", "Training helps a little (56.8% correct), but made-up content rises to 26.9%, because plain chunks carry no legal address to cite."],
+  B4: ["B4 Legalyze 1.0", "The law is stored as " + T("sahi", "SAHI") + " provisions with legal addresses. " + T("bm25", "Keyword search") + " and meaning search run together and are merged by " + T("rrf", "RRF") + ". Nothing is trained. Run here with the same untrained answer model as B5, not the paid gpt-4o-mini of the live app.", "Structure alone gives 72.4% correct and only 10.7% made-up, far better than training alone."],
+  B5: ["B5 Legalyze 2.0", "Legalyze 1.0 plus training. SAHI provisions, " + T("hybrid", "hybrid search") + " with the trained meaning search, and the trained answer writer.", "Correctness rises slightly (74.7%, not significant), while citations improve clearly: 88.3% support the answer and 81.5% cite the right provision."],
+  B5d: ["B5, meaning search only", "The same Legalyze 2.0, but the search uses only the trained meaning search, without keyword search and RRF.", "The best system on every measure: 79.9% correct, 8.7% made-up, 91.6% citation support and the right law in the top 10 for 97.2% of questions."]
+};
+function initSystems() {
+  const c = document.getElementById("syschips");
+  Object.keys(SYSDESC).forEach((k, i) => { const b = document.createElement("button"); b.textContent = SYSDESC[k][0]; b.dataset.k = k; b.addEventListener("click", () => sys(k)); c.appendChild(b); });
+  sys("B1");
+}
+function sys(k) {
+  [...document.getElementById("syschips").children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k)));
+  const d = SYSDESC[k];
+  document.getElementById("sysdesc").innerHTML = "<h3>" + d[0] + "</h3><p><strong>What it is.</strong> " + d[1] + "</p><p style=\"margin:0\"><strong>What it shows.</strong> " + d[2] + "</p>";
+}
+
+const READ = {
+  correct: "Reading. Search is the biggest step (1.0% to 50.8%). Structure is next: Legalyze 1.0 is 15.6 points above Ren-style. Training on top adds 2.3 points (not significant), and using the trained meaning search alone adds a significant 5.3 more.",
+  halluc: "Reading. Lower is better. The AI alone makes things up almost always. Training on plain chunks (Ren-style) makes things up more often than vanilla RAG. The structured systems stay near 10%, and the best setting is lowest at 8.7%.",
+  support: "Reading. This is where joining structure and training pays off most. Legalyze 2.0 citations support the answer in 88.3% of answers, 12.9 points more than Legalyze 1.0.",
+  recall: "Reading. Ren-style cites the exact right provision more often than Legalyze 1.0 (74.3% against 70.4%), because its trained search finds the right text. Adding training to structure (Legalyze 2.0) lifts this to 81.5%, and the best setting to 87.4%.",
+  r10: "Reading. Search quality alone. Trained search finds the right text more often than untrained search. The best setting puts the right provision in the top 10 for 97.2% of questions."
+};
+function drawMain(key) {
+  const mc = document.getElementById("mchips");
+  if (!mc.children.length) MET.forEach((m) => { const b = document.createElement("button"); b.dataset.k = m[0]; b.textContent = m[1]; b.addEventListener("click", () => drawMain(m[0])); mc.appendChild(b); });
+  [...mc.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === key)));
+  const svg = document.getElementById("chart"); svg.innerHTML = "";
+  const left = 270, w = 420, top = 8, row = 46;
+  [0, 25, 50, 75, 100].forEach((x) => { const X = left + w * x / 100;
+    svg.appendChild(el("line", { x1: X, x2: X, y1: top - 4, y2: top + row * SYS.length, stroke: css("--rule") }));
+    svg.appendChild(el("text", { x: X, y: top + row * SYS.length + 16, "text-anchor": "middle", "font-size": 12, fill: css("--muted"), "font-family": "Inter, sans-serif" }, x + "%")); });
+  SYS.forEach((s, i) => { const y = top + i * row, v = s.v[key];
+    svg.appendChild(el("text", { x: left - 12, y: y + 24, "text-anchor": "end", "font-size": 14.5, fill: css("--ink"), "font-family": "Source Serif 4, serif", "font-weight": s.id.startsWith("B5") ? 600 : 400 }, s.name.replace("B5 Legalyze 2.0, meaning search only", "B5, meaning search only")));
+    if (v == null) { svg.appendChild(el("text", { x: left + 6, y: y + 24, "font-size": 13, fill: css("--muted"), "font-family": "Inter, sans-serif" }, "no search")); return; }
+    svg.appendChild(el("rect", { x: left, y: y + 8, width: Math.max(2, w * v / 100), height: 24, fill: css(s.col), rx: 1 }));
+    svg.appendChild(el("text", { x: left + w * v / 100 + 8, y: y + 25, "font-size": 13.5, fill: css("--ink"), "font-family": "Inter, sans-serif", "font-weight": 600 }, v.toFixed(1) + "%")); });
+  document.getElementById("reading").textContent = READ[key];
+}
+
+function initCompare() {
+  const a = document.getElementById("ca"), b = document.getElementById("cb");
+  SYS.forEach((s) => { a.add(new Option(s.name, s.id)); b.add(new Option(s.name, s.id)); });
+  a.value = "B5"; b.value = "B4";
+  a.addEventListener("change", cmp); b.addEventListener("change", cmp); cmp();
+}
+function cmp() {
+  const A = SYS.find((s) => s.id === document.getElementById("ca").value), B = SYS.find((s) => s.id === document.getElementById("cb").value);
+  document.getElementById("cha").textContent = A.id === "B5d" ? "B5 meaning only" : A.name.split(" ")[0];
+  document.getElementById("chb").textContent = B.id === "B5d" ? "B5 meaning only" : B.name.split(" ")[0];
+  const test = TESTS[A.id + "|" + B.id], rev = TESTS[B.id + "|" + A.id];
+  document.getElementById("ctbody").innerHTML = MET.map(([k, lab, hb]) => {
+    const va = A.v[k], vb = B.v[k];
+    if (va == null || vb == null) return "<tr><td>" + lab + '</td><td class="num">' + (va == null ? "no search" : va.toFixed(1) + "%") + '</td><td class="num">' + (vb == null ? "no search" : vb.toFixed(1) + "%") + '</td><td class="num">n/a</td><td></td></tr>';
+    // prefer the tested difference (computed on unrounded scores) over the difference of rounded values
+    const d = test && test[k] ? test[k][0] : rev && rev[k] ? -rev[k][0] : Math.round((va - vb) * 10) / 10, good = hb ? d > 0 : d < 0;
+    let t = "not tested";
+    if (A.id === B.id) t = "same system";
+    else if (test && test[k]) t = test[k][1] ? "significant" : "not significant";
+    else if (rev && rev[k]) t = rev[k][1] ? "significant" : "not significant";
+    return "<tr><td>" + lab + '</td><td class="num">' + va.toFixed(1) + '%</td><td class="num">' + vb.toFixed(1) + '%</td><td class="num ' + (d === 0 ? "" : good ? "y" : "x") + '">' + (d > 0 ? "+" : "") + d.toFixed(1) + "</td><td>" + t + "</td></tr>";
+  }).join("");
+  const dc = test ? test.correct[0] : rev ? -rev.correct[0] : A.v.correct - B.v.correct;
+  document.getElementById("creading").textContent = A.id === B.id ? "Choose two different systems." :
+    A.name + " is " + Math.abs(dc).toFixed(1) + " points " + (dc >= 0 ? "more" : "less") + " often legally correct than " + B.name + ". Green differences favour the first system and red ones favour the second. Significance is shown only for pairs that were tested.";
+}
+
+function drawAbl() {
+  const a = document.getElementById("abl"), left = 330, zero = 610, scale = 11, top = 10, row = 44;
   a.appendChild(el("line", { x1: zero, x2: zero, y1: top - 4, y2: top + row * ABL.length, stroke: css("--ink"), "stroke-width": 1.2 }));
-  ABL.forEach(([name, d], i) => {
-    const y = top + i * row, x = d >= 0 ? zero : zero + d * scale, wd = Math.abs(d) * scale;
-    a.appendChild(el("text", { x: left - 12, y: y + 23, "text-anchor": "end", "font-size": 15, fill: css("--ink"), "font-family": "Source Serif 4, serif" }, name));
+  ABL.forEach(([name, d], i) => { const y = top + i * row, x = d >= 0 ? zero : zero + d * scale, wd = Math.abs(d) * scale;
+    a.appendChild(el("text", { x: left - 12, y: y + 23, "text-anchor": "end", "font-size": 14.5, fill: css("--ink"), "font-family": "Source Serif 4, serif" }, name));
     a.appendChild(el("rect", { x: x, y: y + 8, width: Math.max(2, wd), height: 22, fill: css(d >= 0 ? "--b5" : "--b3"), rx: 1 }));
-    a.appendChild(el("text", { x: d >= 0 ? zero + wd + 8 : x - 8, y: y + 24, "text-anchor": d >= 0 ? "start" : "end", "font-size": 14, fill: css("--ink"), "font-family": "Inter, sans-serif", "font-weight": 600 }, (d > 0 ? "+" : "") + d.toFixed(1)));
-  });
-})();
+    a.appendChild(el("text", { x: d >= 0 ? zero + wd + 8 : x - 8, y: y + 24, "text-anchor": d >= 0 ? "start" : "end", "font-size": 13.5, fill: css("--ink"), "font-family": "Inter, sans-serif", "font-weight": 600 }, (d > 0 ? "+" : "") + d.toFixed(1))); });
+}
 
-// highlight the section in view
-const links = [...document.querySelectorAll("nav.bar a")];
-const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((l) => l.classList.toggle("on", l.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-40% 0px -55% 0px" });
-document.querySelectorAll("main section").forEach((s) => io.observe(s));
+function initGloss() {
+  const draw = (q) => { const g = document.getElementById("gloss"); g.innerHTML = ""; q = (q || "").toLowerCase();
+    Object.values(G).filter((x) => !q || (x[0] + " " + x[1]).toLowerCase().includes(q)).forEach((x) => {
+      const c = document.createElement("div"); c.className = "gcard";
+      const b = document.createElement("b"); b.textContent = x[0]; c.appendChild(b);
+      const p = document.createElement("p"); p.textContent = x[1]; c.appendChild(p);
+      if (x[2]) { const e = document.createElement("p"); e.className = "eg"; e.textContent = "Example. " + x[2]; c.appendChild(e); }
+      g.appendChild(c); });
+    if (!g.children.length) { const p = document.createElement("p"); p.className = "note"; p.textContent = "No term matches that search."; g.appendChild(p); } };
+  document.getElementById("gsearch").addEventListener("input", (e) => draw(e.target.value)); draw("");
+}
+
+// ===================== navigation =====================
+let cur = 0;
+const tocnav = document.getElementById("tocnav"), mob = document.getElementById("mobsel");
+let lastG = "", ol = null;
+CARDS.forEach((c, i) => {
+  if (c.g !== lastG) { const h = document.createElement("div"); h.className = "grp"; h.textContent = c.g; tocnav.appendChild(h); ol = document.createElement("ol"); tocnav.appendChild(ol); lastG = c.g; }
+  const li = document.createElement("li"), b = document.createElement("button");
+  b.innerHTML = '<span class="n">' + (i + 1) + "</span><span></span>"; b.lastChild.textContent = c.title; b.addEventListener("click", () => show(i));
+  li.appendChild(b); ol.appendChild(li);
+  mob.add(new Option((i + 1) + ". " + c.title, String(i)));
+});
+mob.addEventListener("change", () => show(Number(mob.value)));
+function show(i) {
+  cur = Math.max(0, Math.min(CARDS.length - 1, i));
+  const c = CARDS[cur];
+  document.getElementById("csec").textContent = c.g + "  ·  " + (cur + 1) + " of " + CARDS.length;
+  document.getElementById("ctitle").textContent = c.title;
+  const body = document.getElementById("cbody"); body.innerHTML = c.html(); body.scrollTop = 0;
+  if (c.init) c.init();
+  [...tocnav.querySelectorAll("button")].forEach((b, j) => b.setAttribute("aria-current", String(j === cur)));
+  mob.value = String(cur);
+  document.getElementById("prev").disabled = cur === 0; document.getElementById("next").disabled = cur === CARDS.length - 1;
+  document.getElementById("count").textContent = (cur + 1) + " / " + CARDS.length;
+  if (location.hash !== "#" + c.id) history.replaceState(null, "", "#" + c.id);
+  hidePop();
+}
+document.getElementById("prev").addEventListener("click", () => show(cur - 1));
+document.getElementById("next").addEventListener("click", () => show(cur + 1));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { hidePop(); return; }
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === "ArrowRight" || e.key === "PageDown") show(cur + 1);
+  if (e.key === "ArrowLeft" || e.key === "PageUp") show(cur - 1);
+});
+window.addEventListener("hashchange", () => { const i = CARDS.findIndex((c) => "#" + c.id === location.hash); if (i >= 0 && i !== cur) show(i); });
+
+// ===================== term pop-ups =====================
+const pop = document.getElementById("pop");
+let popFor = null;
+function hidePop() { pop.hidden = true; popFor = null; }
+document.addEventListener("click", (e) => {
+  const t = e.target.closest(".t");
+  if (t) { if (popFor === t) { hidePop(); return; }
+    const g = G[t.dataset.g]; if (!g) return;
+    pop.innerHTML = ""; const b = document.createElement("b"); b.textContent = g[0]; pop.appendChild(b);
+    pop.appendChild(document.createTextNode(g[1] + (g[2] ? " Example. " + g[2] : "")));
+    pop.hidden = false;
+    const r = t.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12)) + "px";
+    pop.style.top = (r.bottom + 8 + h > window.innerHeight ? Math.max(12, r.top - h - 8) : r.bottom + 8) + "px";
+    popFor = t; return; }
+  if (!e.target.closest("#pop")) hidePop();
+});
+document.getElementById("cbody").addEventListener("scroll", hidePop);
+
+const start = CARDS.findIndex((c) => "#" + c.id === location.hash);
+show(start >= 0 ? start : 0);
 </script>
 </html>
